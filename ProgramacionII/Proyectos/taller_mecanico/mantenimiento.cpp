@@ -96,7 +96,7 @@ void verificarIntegridad()
             if (leerRegistroPorID(RUTA_VEHICULOS, i, v))
             {
                 vehiculosVerificados++;
-                if (!v.eliminado)
+                if (!v.getEliminado())
                     activosRealesVeh++;
             }
         }
@@ -226,7 +226,7 @@ void verificarIntegridad()
                               << o.idVehiculo << " (no existe en vehiculos.bin)\n";
                     problemas++;
                 }
-                else if (esAbierta && v.eliminado)
+                else if (esAbierta && v.getEliminado())
                 {
                     std::cout << "ROTO: Orden ABIERTA #" << o.id << " apunta al vehiculo ID "
                               << o.idVehiculo << " que esta eliminado\n";

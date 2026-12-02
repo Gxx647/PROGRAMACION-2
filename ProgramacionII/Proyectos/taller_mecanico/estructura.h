@@ -2,6 +2,7 @@
 #define ESTRUCTURA_H
 
 #include <ctime>
+#include "Vehiculos/Vehiculos.hpp"
 
 struct ArchivoHeader {
     int cantidadRegistros;
@@ -19,21 +20,6 @@ struct Taller {
     time_t fechaUltimaModificacion;
 };
 
-struct Vehiculo {
-    int id;
-    char placa[10];
-    char marca[50];
-    char modelo[50];
-    int anio;
-    int kilometraje;
-    char nombrePropietario[100];
-    char cedulaPropietario[20];
-    char telefonoPropietario[20];
-    bool eliminado;
-    time_t fechaCreacion;
-    time_t fechaUltimaModificacion;
-};
-
 struct Mecanico {
     int id;
     char nombre[100];
@@ -43,6 +29,30 @@ struct Mecanico {
     bool eliminado;
     time_t fechaCreacion;
     time_t fechaUltimaModificacion;
+
+    int getID() const {
+        return id;
+    }
+
+    void setID(int v) {
+        id = v;
+    }
+
+    bool getEliminado() const {
+        return eliminado;
+    }
+
+    void setEliminado(bool v) {
+        eliminado = v;
+    }
+
+    void setFechaCreacion(time_t v) {
+        fechaCreacion = v;
+    }
+
+    void setFechaUltimaModificacion(time_t v) {
+        fechaUltimaModificacion = v;
+    }
 };
 
 struct Repuesto {
@@ -56,6 +66,30 @@ struct Repuesto {
     bool eliminado;
     time_t fechaCreacion;
     time_t fechaUltimaModificacion;
+
+     int getID() const {
+        return id;
+    }
+
+    void setID(int v) {
+        id = v;
+    }
+
+    bool getEliminado() const {
+        return eliminado;
+    }
+
+    void setEliminado(bool v) {
+        eliminado = v;
+    }
+
+    void setFechaCreacion(time_t v) {
+        fechaCreacion = v;
+    }
+
+    void setFechaUltimaModificacion(time_t v) {
+        fechaUltimaModificacion = v;
+    }
 };
 
 struct DetalleLineaOrden {
@@ -82,6 +116,30 @@ struct OrdenServicio {
     bool eliminado;
     time_t fechaCreacion;
     time_t fechaUltimaModificacion;
+
+     int getID() const {
+        return id;
+    }
+
+    void setID(int v) {
+        id = v;
+    }
+
+    bool getEliminado() const {
+        return eliminado;
+    }
+
+    void setEliminado(bool v) {
+        eliminado = v;
+    }
+
+    void setFechaCreacion(time_t v) {
+        fechaCreacion = v;
+    }
+
+    void setFechaUltimaModificacion(time_t v) {
+        fechaUltimaModificacion = v;
+    }
 };
 
 #endif

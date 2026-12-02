@@ -53,12 +53,12 @@ namespace {
 }
 
 void mostrarVehiculo(const Vehiculo &v) {
-    cout << "ID: " << v.id
-         << " | Placa: " << v.placa
-         << " | " << v.marca << " " << v.modelo
-         << " (" << v.anio << ")"
-         << " | Km: " << v.kilometraje
-         << " | Propietario: " << v.nombrePropietario << "\n";
+    cout << "ID: " << v.getID()
+         << " | Placa: " << v.getPlaca()
+         << " | " << v.getMarca() << " " << v.getModelo()
+         << " (" << v.getAnio() << ")"
+         << " | Km: " << v.getKilometraje()
+         << " | Propietario: " << v.getNombrePropietario() << "\n";
 }
 
 void mostrarMecanico(const Mecanico &m) {
@@ -107,7 +107,7 @@ void mostrarOrden(const OrdenServicio &o) {
 
     cout << "Orden #" << o.id
          << " | Estado: " << o.estado
-         << " | Vehiculo: " << (okV ? v.placa : "???")
+         << " | Vehiculo: " << (okV ? v.getPlaca() : "???")
          << " | Mecanico: " << (okM ? m.nombre : "???")
          << " | Apertura: " << o.fechaApertura
          << " | Lineas: " << o.totalLineas
@@ -173,7 +173,7 @@ void menuMostrarVehiculos() {
     int mostrados = 0;
     for (int i = 1; i <= h.cantidadRegistros; i++) {
         Vehiculo v;
-        if (leerRegistroPorID(RUTA_VEHICULOS, i, v) && !v.eliminado) {
+        if (leerRegistroPorID(RUTA_VEHICULOS, i, v) && !v.getEliminado()) {
             mostrarVehiculo(v);
             mostrados++;
         }
@@ -210,7 +210,7 @@ void menuActualizarVehiculo() {
         long long posicion = 0;
         bool existe = (obtenerVehiculoPorIDLogica(id, actual, posicion) == 1);
         cout << "\n--- RESUMEN DE LA ACTUALIZACION ---\n";
-        cout << "Vehiculo a actualizar: " << (existe ? actual.placa : "(no existe o esta eliminado)") << "\n";
+        cout << "Vehiculo a actualizar: " << (existe ? actual.getPlaca() : "(no existe o esta eliminado)") << "\n";
         cout << "Nuevos datos: " << marca << " " << modelo << " (" << anio << ")\n";
         cout << "Propietario: " << nombreProp << " | Cedula: " << cedulaProp << " | Telefono: " << telefonoProp << "\n";
 
@@ -490,7 +490,7 @@ void menuCrearOrden() {
         cout << "\n--- RESUMEN DE LA ORDEN ---\n";
         cout << "Fecha: " << fecha << " | Km de ingreso: " << km << "\n";
         cout << "Falla: " << falla << "\n";
-        cout << "Vehiculo: " << (okV ? veh.placa : "(no existe o esta eliminado)")
+        cout << "Vehiculo: " << (okV ? veh.getPlaca() : "(no existe o esta eliminado)")
              << " | Mecanico: " << (okM ? mec.nombre : "(no existe o esta dado de baja)") << "\n";
 
         confirmado = confirmarDatos();
@@ -611,8 +611,8 @@ void menuCerrarOrden() {
 
         cout << "\n=========== FACTURA ===========\n";
         cout << "Orden #"       << ordenEn.id << "\n";
-        cout << "Vehiculo     : " << (okVeh ? vehFactura.placa : "No disponible")
-             << (okVeh ? (string(" - ") + vehFactura.marca + " " + vehFactura.modelo) : "") << "\n";
+        cout << "Vehiculo     : " << (okVeh ? vehFactura.getPlaca() : "No disponible")
+             << (okVeh ? (string(" - ") + vehFactura.getMarca() + " " + vehFactura.getModelo()) : "") << "\n";
         cout << "Mecanico     : " << (okMec ? mecFactura.nombre : "No disponible")
              << (okMec && mecFactura.eliminado ? " [BAJA]" : "") << "\n";
         cout << "Falla        : " << ordenEn.descripcionFalla << "\n";
@@ -714,8 +714,8 @@ void menuBuscarVehiculoPorID() {
     if (res == 1) {
         mostrarVehiculo(veh);
     } else if (res == -3) {
-        cout << "El vehiculo " << veh.placa << " (" << veh.marca << " " << veh.modelo
-             << ", propietario " << veh.nombrePropietario << ") fue ELIMINADO.\n";
+        cout << "El vehiculo " << veh.getPlaca() << " (" << veh.getMarca() << " " << veh.getModelo()
+             << ", propietario " << veh.getNombrePropietario() << ") fue ELIMINADO.\n";
     } else if (res == -2) {
         cout << "[ERROR]: No existe ningun vehiculo con ese ID.\n";
     } else {

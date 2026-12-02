@@ -30,10 +30,10 @@ int guardarRegistro(const std::string& rutaEntidad, T& registro) {
     ArchivoHeader header;
     if (!leerHeader(rutaEntidad, header)) return -1;
 
-    registro.id = header.proximoID;
-    registro.eliminado = false;
-    registro.fechaCreacion = std::time(nullptr);
-    registro.fechaUltimaModificacion = std::time(nullptr);
+    registro.setID(header.proximoID);
+    registro.setEliminado(false);
+    registro.setFechaCreacion(std::time(nullptr));
+    registro.setFechaUltimaModificacion(std::time(nullptr));
 
     std::ofstream archivo(rutaEntidad, std::ios::binary | std::ios::app);
     if (!archivo.is_open()) return -1;
@@ -46,7 +46,7 @@ int guardarRegistro(const std::string& rutaEntidad, T& registro) {
     header.proximoID++;
     actualizarHeader(rutaEntidad, header);
 
-    return registro.id;
+    return registro.getID();
 }
 
 
@@ -88,7 +88,7 @@ bool sobrescribirRegistro(const std::string& rutaEntidad, int id, const T& regis
     archivo.seekp(posicion, std::ios::beg);
     
     T regCopia = registroModificado;
-    regCopia.fechaUltimaModificacion = std::time(nullptr);
+    regCopia.setFechaUltimaModificacion(std::time(nullptr));
 
     archivo.write(reinterpret_cast<const char*>(&regCopia), sizeof(T));
     archivo.close();
@@ -99,9 +99,10 @@ template <typename T>
 bool marcarComoEliminado(const std::string& rutaEntidad, int id) {
     T registro;
     if (!leerRegistroPorID(rutaEntidad, id, registro)) return false;
-    if (registro.eliminado) return true;
+    
+    if (registro.getEliminado()) return true;
+    registro.setEliminado(true);
 
-    registro.eliminado = true;
     if (!sobrescribirRegistro(rutaEntidad, id, registro)) return false;
 
     ArchivoHeader header;

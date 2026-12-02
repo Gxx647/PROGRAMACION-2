@@ -57,9 +57,9 @@ void reporteHistorialVehiculo(const char *placa)
     for (int i = 1; i <= hVeh.cantidadRegistros; i++)
     {
         Vehiculo actual;
-        if (leerRegistroPorID(RUTA_VEHICULOS, i, actual) && !actual.eliminado)
+        if (leerRegistroPorID(RUTA_VEHICULOS, i, actual) && !actual.getEliminado())
         {
-            if (std::strcmp(actual.placa, placa) == 0)
+            if (std::strcmp(actual.getPlaca(), placa) == 0)
             {
                 veh = actual;
                 encontrado = true;
@@ -74,11 +74,11 @@ void reporteHistorialVehiculo(const char *placa)
         return;
     }
 
-    std::cout << "Vehiculo ID #" << veh.id << " | Placa: " << veh.placa
-              << " | " << veh.marca << " " << veh.modelo << " (" << veh.anio << ")\n";
-    std::cout << "Propietario: " << veh.nombrePropietario
-              << " | Cedula: " << veh.cedulaPropietario
-              << " | Km actual: " << veh.kilometraje << "\n";
+    std::cout << "Vehiculo ID #" << veh.getID() << " | Placa: " << veh.getPlaca()
+              << " | " << veh.getMarca() << " " << veh.getModelo() << " (" << veh.getAnio() << ")\n";
+    std::cout << "Propietario: " << veh.getNombrePropietario()
+              << " | Cedula: " << veh.getCedulaPropietario()
+              << " | Km actual: " << veh.getKilometraje() << "\n";
     std::cout << "----------------------------------------\n";
 
     ArchivoHeader hOrd;
@@ -94,7 +94,7 @@ void reporteHistorialVehiculo(const char *placa)
     for (int i = 1; i <= hOrd.cantidadRegistros; i++)
     {
         OrdenServicio o;
-        if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.eliminado && o.idVehiculo == veh.id)
+        if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.eliminado && o.idVehiculo == veh.getID())
         {
             cantidadOrdenes++;
 

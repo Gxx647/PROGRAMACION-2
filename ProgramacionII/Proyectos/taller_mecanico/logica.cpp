@@ -68,7 +68,7 @@ int registrarVehiculoLogica(const char *placa, const char *marca, const char *mo
     {
         if (leerRegistroPorID(RUTA_VEHICULOS, i, existente))
         {
-            if (!existente.eliminado && strcmp(existente.placa, placa) == 0)
+            if (!existente.getEliminado() && strcmp(existente.getPlaca(), placa) == 0)
             {
                 return -2;
             }
@@ -76,22 +76,14 @@ int registrarVehiculoLogica(const char *placa, const char *marca, const char *mo
     }
 
     Vehiculo nuevo;
-    memset(&nuevo, 0, sizeof(Vehiculo));
-
-    strncpy(nuevo.placa, placa, 9);
-    nuevo.placa[9] = '\0';
-    strncpy(nuevo.marca, marca, 49);
-    nuevo.marca[49] = '\0';
-    strncpy(nuevo.modelo, modelo, 49);
-    nuevo.modelo[49] = '\0';
-    nuevo.anio = anio;
-    nuevo.kilometraje = kilometraje;
-    strncpy(nuevo.nombrePropietario, nombrePropietario, 99);
-    nuevo.nombrePropietario[99] = '\0';
-    strncpy(nuevo.cedulaPropietario, cedulaPropietario, 19);
-    nuevo.cedulaPropietario[19] = '\0';
-    strncpy(nuevo.telefonoPropietario, telefonoPropietario, 19);
-    nuevo.telefonoPropietario[19] = '\0';
+    
+    nuevo.setMarca(marca);
+    nuevo.setModelo(modelo);
+    nuevo.setAnio(anio);
+    nuevo.setKilometraje(kilometraje);
+    nuevo.setNombrePropietario(nombrePropietario);
+    nuevo.setCedulaPropietario(cedulaPropietario);
+    nuevo.setTelefonoPropietario(telefonoPropietario);
 
     return guardarRegistro(RUTA_VEHICULOS, nuevo);
 }
@@ -186,7 +178,7 @@ int crearOrdenServicioLogica(const char *fecha, const char *falla, int km, int i
     {
         return -2;
     }
-    if (veh.eliminado)
+    if (veh.getEliminado())
     {
         return -3;
     }
@@ -229,7 +221,7 @@ int crearOrdenServicioLogica(const char *fecha, const char *falla, int km, int i
     {
         return -7;
     }
-    if (km < veh.kilometraje)
+    if (km < veh.getKilometraje())
     {
         return -8;
     }
@@ -254,7 +246,7 @@ int crearOrdenServicioLogica(const char *fecha, const char *falla, int km, int i
         return -1;
     }
 
-    veh.kilometraje = km;
+    veh.getKilometraje();
     if (!sobrescribirRegistro(RUTA_VEHICULOS, idVehiculo, veh))
     {
         return -1;
@@ -383,44 +375,26 @@ int cerrarOrdenServicioLogica(int idOrden, float manoObra, double &costoRepuesto
     return 1;
 }
 
-int actualizarVehiculoLogica(int idVehiculo, const char *marca, const char *modelo, int anio,
-                             const char *nombrePropietario, const char *cedulaPropietario,
-                             const char *telefonoPropietario)
-{
-    if (anio < 1950 || anio > 2027)
-    {
+int actualizarVehiculoLogica(int idVehiculo, const char *marca, const char *modelo, int anio, const char *nombrePropietario, const char *cedulaPropietario, const char *telefonoPropietario){
+    if (anio < 1950 || anio > 2027){
         return -4;
     }
 
     Vehiculo veh;
-    if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, veh))
-    {
+    if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, veh)){
         return -2;
     }
-    if (veh.eliminado)
-    {
+    if (veh.getEliminado()){
         return -3;
     }
+    veh.setMarca(marca);
+    veh.setModelo(modelo);
+    veh.setAnio(anio);
+    veh.setNombrePropietario(nombrePropietario);
+    veh.setCedulaPropietario(cedulaPropietario);
+    veh.setTelefonoPropietario(telefonoPropietario);
 
-    strncpy(veh.marca, marca, 49);
-    veh.marca[49] = '\0';
-
-    strncpy(veh.modelo, modelo, 49);
-    veh.modelo[49] = '\0';
-
-    veh.anio = anio;
-
-    strncpy(veh.nombrePropietario, nombrePropietario, 99);
-    veh.nombrePropietario[99] = '\0';
-
-    strncpy(veh.cedulaPropietario, cedulaPropietario, 19);
-    veh.cedulaPropietario[19] = '\0';
-
-    strncpy(veh.telefonoPropietario, telefonoPropietario, 19);
-    veh.telefonoPropietario[19] = '\0';
-
-    if (!sobrescribirRegistro(RUTA_VEHICULOS, idVehiculo, veh))
-    {
+    if (!sobrescribirRegistro(RUTA_VEHICULOS, idVehiculo, veh)){
         return -1;
     }
     return 1;
@@ -429,18 +403,15 @@ int actualizarVehiculoLogica(int idVehiculo, const char *marca, const char *mode
 int eliminarVehiculoLogica(int idVehiculo)
 {
     Vehiculo veh;
-    if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, veh))
-    {
+    if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, veh)){
         return -2;
     }
-    if (veh.eliminado)
-    {
+    if (veh.getEliminado()){
         return -3;
     }
 
     ArchivoHeader headerOrdenes;
-    if (!leerHeader(RUTA_ORDENES, headerOrdenes))
-    {
+    if (!leerHeader(RUTA_ORDENES, headerOrdenes)){
         return -1;
     }
 
@@ -690,7 +661,7 @@ int obtenerVehiculoPorIDLogica(int idVehiculo, Vehiculo &vehOut, long long &posi
         return -2;
     }
     
-    if (vehOut.eliminado)
+    if (vehOut.getEliminado())
     {
         return -3;
     }
@@ -708,8 +679,8 @@ int obtenerVehiculoPorPlacaLogica(const char *placa, Vehiculo &vehOut)
     for (int i = 1; i <= header.cantidadRegistros; i++)
     {
         Vehiculo actual;
-        if (leerRegistroPorID(RUTA_VEHICULOS, i, actual) && !actual.eliminado &&
-            strcmp(actual.placa, placa) == 0)
+        if (leerRegistroPorID(RUTA_VEHICULOS, i, actual) && !actual.getEliminado() &&
+            strcmp(actual.getPlaca(), placa) == 0)
         {
             vehOut = actual;
             return 1;
@@ -736,8 +707,8 @@ int buscarVehiculosPorPropietarioLogica(const char *texto, Vehiculo resultados[]
     for (int i = 1; i <= header.cantidadRegistros; i++)
     {
         Vehiculo actual;
-        if (!leerRegistroPorID(RUTA_VEHICULOS, i, actual) || actual.eliminado ||
-            !contieneIgnorandoMayusculas(actual.nombrePropietario, texto))
+        if (!leerRegistroPorID(RUTA_VEHICULOS, i, actual) || actual.getEliminado() ||
+            !contieneIgnorandoMayusculas(actual.getNombrePropietario(), texto))
         {
             continue;
         }
@@ -890,3 +861,5 @@ int contarOrdenesAbiertasMecanicoLogica(int idMecanico) {
     }
     return abiertas;
 }
+
+// HOLA ESTO ES UNA PRUEBA DE MAKEFILE
