@@ -21,7 +21,7 @@ namespace
         {
             int j = 0;
             while (j < lenPatron &&
-                   tolower(static_cast<unsigned char>(texto[i + j])) == tolower(static_cast<unsigned char>(patron[j])))
+                tolower(static_cast<unsigned char>(texto[i + j])) == tolower(static_cast<unsigned char>(patron[j])))
             {
                 j++;
             }
@@ -32,19 +32,6 @@ namespace
         }
         return false;
     }
-}
-
-bool especialidadValida(const char *especialidad)
-{
-    const char *permitidas[5] = {"Motor", "Frenos", "Electricidad", "Suspension", "General"};
-    for (int i = 0; i < 5; i++)
-    {
-        if (strcmp(especialidad, permitidas[i]) == 0)
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 int registrarVehiculoLogica(const char *placa, const char *marca, const char *modelo, int anio, int kilometraje, const char *nombrePropietario, const char *cedulaPropietario, const char *telefonoPropietario)
@@ -76,7 +63,7 @@ int registrarVehiculoLogica(const char *placa, const char *marca, const char *mo
     }
 
     Vehiculo nuevo;
-    
+
     nuevo.setMarca(marca);
     nuevo.setModelo(modelo);
     nuevo.setAnio(anio);
@@ -90,12 +77,9 @@ int registrarVehiculoLogica(const char *placa, const char *marca, const char *mo
 
 int registrarMecanico(Mecanico datos)
 {
-    datos.nombre[99] = '\0';
-    datos.cedula[19] = '\0';
-    datos.especialidad[19] = '\0';
-    datos.fechaIngreso[10] = '\0';
 
-    if (!especialidadValida(datos.especialidad))
+
+    if (!Mecanico::especialidadValida(datos.getEspecialidad()))
     {
         return -3;
     }
@@ -111,7 +95,7 @@ int registrarMecanico(Mecanico datos)
     {
         if (leerRegistroPorID(RUTA_MECANICOS, i, existente))
         {
-            if (!existente.eliminado && strcmp(existente.cedula, datos.cedula) == 0)
+            if (!existente.getEliminado() && strcmp(existente.getCedula(), datos.getCedula()) == 0)
             {
                 return -2;
             }
@@ -188,7 +172,7 @@ int crearOrdenServicioLogica(const char *fecha, const char *falla, int km, int i
     {
         return -4;
     }
-    if (mec.eliminado)
+    if (mec.getEliminado())
     {
         return -5;
     }
@@ -375,16 +359,20 @@ int cerrarOrdenServicioLogica(int idOrden, float manoObra, double &costoRepuesto
     return 1;
 }
 
-int actualizarVehiculoLogica(int idVehiculo, const char *marca, const char *modelo, int anio, const char *nombrePropietario, const char *cedulaPropietario, const char *telefonoPropietario){
-    if (anio < 1950 || anio > 2027){
+int actualizarVehiculoLogica(int idVehiculo, const char *marca, const char *modelo, int anio, const char *nombrePropietario, const char *cedulaPropietario, const char *telefonoPropietario)
+{
+    if (anio < 1950 || anio > 2027)
+    {
         return -4;
     }
 
     Vehiculo veh;
-    if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, veh)){
+    if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, veh))
+    {
         return -2;
     }
-    if (veh.getEliminado()){
+    if (veh.getEliminado())
+    {
         return -3;
     }
     veh.setMarca(marca);
@@ -394,7 +382,8 @@ int actualizarVehiculoLogica(int idVehiculo, const char *marca, const char *mode
     veh.setCedulaPropietario(cedulaPropietario);
     veh.setTelefonoPropietario(telefonoPropietario);
 
-    if (!sobrescribirRegistro(RUTA_VEHICULOS, idVehiculo, veh)){
+    if (!sobrescribirRegistro(RUTA_VEHICULOS, idVehiculo, veh))
+    {
         return -1;
     }
     return 1;
@@ -403,15 +392,18 @@ int actualizarVehiculoLogica(int idVehiculo, const char *marca, const char *mode
 int eliminarVehiculoLogica(int idVehiculo)
 {
     Vehiculo veh;
-    if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, veh)){
+    if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, veh))
+    {
         return -2;
     }
-    if (veh.getEliminado()){
+    if (veh.getEliminado())
+    {
         return -3;
     }
 
     ArchivoHeader headerOrdenes;
-    if (!leerHeader(RUTA_ORDENES, headerOrdenes)){
+    if (!leerHeader(RUTA_ORDENES, headerOrdenes))
+    {
         return -1;
     }
 
@@ -441,7 +433,7 @@ int darDeBajaMecanicoLogica(int idMecanico)
     {
         return -2;
     }
-    if (mec.eliminado)
+    if (mec.getEliminado())
     {
         return -3;
     }
@@ -655,12 +647,12 @@ int anularOrdenLogica(int idOrden, OrdenServicio &ordenOut)
 
 int obtenerVehiculoPorIDLogica(int idVehiculo, Vehiculo &vehOut, long long &posicionOut)
 {
-    
+
     if (idVehiculo <= 0 || !leerRegistroPorID(RUTA_VEHICULOS, idVehiculo, vehOut, &posicionOut))
     {
         return -2;
     }
-    
+
     if (vehOut.getEliminado())
     {
         return -3;
@@ -675,7 +667,7 @@ int obtenerVehiculoPorPlacaLogica(const char *placa, Vehiculo &vehOut)
     {
         return -1;
     }
-    
+
     for (int i = 1; i <= header.cantidadRegistros; i++)
     {
         Vehiculo actual;
@@ -714,7 +706,7 @@ int buscarVehiculosPorPropietarioLogica(const char *texto, Vehiculo resultados[]
         }
         if (cantidadOut == MAX_RESULTADOS_BUSQUEDA)
         {
-            
+
             hayMasOut = true;
             break;
         }
@@ -748,7 +740,7 @@ int obtenerRepuestoPorIDLogica(int idRepuesto, Repuesto &repOut)
     {
         return -2;
     }
-    
+
     if (repOut.eliminado)
     {
         return -2;
@@ -842,19 +834,25 @@ int listarOrdenesPorEstadoLogica(const char *estado, OrdenServicio resultados[],
     return 1;
 }
 
-int contarOrdenesAbiertasMecanicoLogica(int idMecanico) {
-    if (idMecanico <= 0) {
+int contarOrdenesAbiertasMecanicoLogica(int idMecanico)
+{
+    if (idMecanico <= 0)
+    {
         return 0;
     }
     ArchivoHeader header;
-    if (!leerHeader(RUTA_ORDENES, header)) {
+    if (!leerHeader(RUTA_ORDENES, header))
+    {
         return -1;
     }
     int abiertas = 0;
     OrdenServicio orden;
-    for (int i = 1; i <= header.cantidadRegistros; i++) {
-        if (leerRegistroPorID(RUTA_ORDENES, i, orden) && !orden.eliminado) {
-            if (orden.idMecanico == idMecanico && strcmp(orden.estado, "ABIERTA") == 0) {
+    for (int i = 1; i <= header.cantidadRegistros; i++)
+    {
+        if (leerRegistroPorID(RUTA_ORDENES, i, orden) && !orden.eliminado)
+        {
+            if (orden.idMecanico == idMecanico && strcmp(orden.estado, "ABIERTA") == 0)
+            {
                 abiertas++;
             }
         }

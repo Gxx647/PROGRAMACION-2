@@ -3,15 +3,18 @@
 
 #include <ctime>
 #include "Vehiculos/Vehiculos.hpp"
+#include "mecanicos/Mecanico.hpp"
 
-struct ArchivoHeader {
+struct ArchivoHeader
+{
     int cantidadRegistros;
     int proximoID;
     int registrosActivos;
     int version;
 };
 
-struct Taller {
+struct Taller
+{
     char nombre[100];
     char rif[20];
     char direccion[200];
@@ -20,42 +23,8 @@ struct Taller {
     time_t fechaUltimaModificacion;
 };
 
-struct Mecanico {
-    int id;
-    char nombre[100];
-    char cedula[20];
-    char especialidad[20];
-    char fechaIngreso[11];
-    bool eliminado;
-    time_t fechaCreacion;
-    time_t fechaUltimaModificacion;
-
-    int getID() const {
-        return id;
-    }
-
-    void setID(int v) {
-        id = v;
-    }
-
-    bool getEliminado() const {
-        return eliminado;
-    }
-
-    void setEliminado(bool v) {
-        eliminado = v;
-    }
-
-    void setFechaCreacion(time_t v) {
-        fechaCreacion = v;
-    }
-
-    void setFechaUltimaModificacion(time_t v) {
-        fechaUltimaModificacion = v;
-    }
-};
-
-struct Repuesto {
+struct Repuesto
+{
     int id;
     char codigo[20];
     char nombre[100];
@@ -67,32 +36,39 @@ struct Repuesto {
     time_t fechaCreacion;
     time_t fechaUltimaModificacion;
 
-     int getID() const {
+    int getID() const
+    {
         return id;
     }
 
-    void setID(int v) {
+    void setID(int v)
+    {
         id = v;
     }
 
-    bool getEliminado() const {
+    bool getEliminado() const
+    {
         return eliminado;
     }
 
-    void setEliminado(bool v) {
+    void setEliminado(bool v)
+    {
         eliminado = v;
     }
 
-    void setFechaCreacion(time_t v) {
+    void setFechaCreacion(time_t v)
+    {
         fechaCreacion = v;
     }
 
-    void setFechaUltimaModificacion(time_t v) {
+    void setFechaUltimaModificacion(time_t v)
+    {
         fechaUltimaModificacion = v;
     }
 };
 
-struct DetalleLineaOrden {
+struct DetalleLineaOrden
+{
     int idRepuesto;
     char codigoRepuesto[20];
     char nombreRepuesto[100];
@@ -101,7 +77,8 @@ struct DetalleLineaOrden {
     bool activo;
 };
 
-struct OrdenServicio {
+struct OrdenServicio
+{
     int id;
     int idVehiculo;
     int idMecanico;
@@ -117,27 +94,33 @@ struct OrdenServicio {
     time_t fechaCreacion;
     time_t fechaUltimaModificacion;
 
-     int getID() const {
+    int getID() const
+    {
         return id;
     }
 
-    void setID(int v) {
+    void setID(int v)
+    {
         id = v;
     }
 
-    bool getEliminado() const {
+    bool getEliminado() const
+    {
         return eliminado;
     }
 
-    void setEliminado(bool v) {
+    void setEliminado(bool v)
+    {
         eliminado = v;
     }
 
-    void setFechaCreacion(time_t v) {
+    void setFechaCreacion(time_t v)
+    {
         fechaCreacion = v;
     }
 
-    void setFechaUltimaModificacion(time_t v) {
+    void setFechaUltimaModificacion(time_t v)
+    {
         fechaUltimaModificacion = v;
     }
 };

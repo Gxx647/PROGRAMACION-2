@@ -1,6 +1,7 @@
 #ifndef VEHICULO_HPP
 #define VEHICULO_HPP
 
+
 #include <ctime>
 #include <cstddef>
 #include <type_traits>
@@ -25,7 +26,7 @@ public:
     Vehiculo();
     Vehiculo(const char* placa, const char* marca, const char* modelo, int anio, int kilometraje, const char* nombrePropietario, const char* cedulaPropietario, const char* telefonoPropietario);
 
-    //Getters
+    
     int getID() const {
         return id;
     }

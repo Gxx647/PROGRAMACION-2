@@ -7,7 +7,7 @@ const int MAX_ORDENES_ABIERTAS_MECANICO = 3;
 
 const int MAX_RESULTADOS_BUSQUEDA = 10;
 
-bool especialidadValida(const char *especialidad);
+
 
 int registrarVehiculoLogica(const char *placa, const char *marca, const char *modelo, int anio, int kilometraje, const char *nombrePropietario, const char *cedulaPropietario, const char *telefonoPropietario);
 
