@@ -727,7 +727,7 @@ int obtenerMecanicoPorIDLogica(int idMecanico, Mecanico &mecOut)
     {
         return -2;
     }
-    if (mecOut.eliminado)
+    if (mecOut.getEliminado())
     {
         return -3;
     }
@@ -860,4 +860,3 @@ int contarOrdenesAbiertasMecanicoLogica(int idMecanico)
     return abiertas;
 }
 
-// HOLA ESTO ES UNA PRUEBA DE MAKEFILE

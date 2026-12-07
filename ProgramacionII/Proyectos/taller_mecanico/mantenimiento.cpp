@@ -133,7 +133,7 @@ void verificarIntegridad()
             if (leerRegistroPorID(RUTA_MECANICOS, i, m))
             {
                 mecanicosVerificados++;
-                if (!m.eliminado)
+                if (!m.getEliminado())
                     activosRealesMec++;
             }
         }
@@ -241,7 +241,7 @@ void verificarIntegridad()
                               << o.idMecanico << " (no existe en mecanicos.bin)\n";
                     problemas++;
                 }
-                else if (esAbierta && m.eliminado)
+                else if (esAbierta && m.getEliminado())
                 {
                     std::cout << "ROTO: Orden ABIERTA #" << o.id << " apunta al mecanico ID "
                               << o.idMecanico << " que esta dado de baja\n";
