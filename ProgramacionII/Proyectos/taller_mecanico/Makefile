@@ -1,7 +1,7 @@
 CXX       := g++
 CXXFLAGS  := -std=c++17 -Wall -Wextra -I. -MMD -MP
 TARGET    := taller.exe
-SRCS      := main.cpp logica.cpp persistencia.cpp presentacion.cpp mantenimiento.cpp reportes.cpp Vehiculos/Vehiculo.cpp
+SRCS      := main.cpp logica.cpp persistencia.cpp presentacion.cpp mantenimiento.cpp reportes.cpp Vehiculos/Vehiculo.cpp mecanicos/Mecanico.cpp
 OBJS      := $(SRCS:.cpp=.o)
 DEPS      := $(OBJS:.o=.d)
 

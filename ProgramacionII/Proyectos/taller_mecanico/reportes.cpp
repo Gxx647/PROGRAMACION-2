@@ -104,8 +104,8 @@ void reporteHistorialVehiculo(const char *placa)
 
             std::cout << "Orden #" << o.id
                       << " | Fecha: " << o.fechaApertura
-                      << " | Mecanico: " << (okMec ? m.nombre : "Desconocido")
-                      << (okMec && m.eliminado ? " [BAJA]" : "")
+                      << " | Mecanico: " << (okMec ? m.getNombre() : "Desconocido")
+                      << (okMec && m.getEliminado() ? " [BAJA]" : "")
                       << " | Estado: " << o.estado
                       << " | Total: $" << totalOrden << "\n";
 
@@ -259,7 +259,7 @@ void reporteFacturacionMecanicos()
         {
             OrdenServicio ord;
             if (leerRegistroPorID(RUTA_ORDENES, oIdx, ord) && !ord.eliminado &&
-                ord.idMecanico == mec.id && std::strcmp(ord.estado, "CERRADA") == 0)
+                ord.idMecanico == mec.getID() && std::strcmp(ord.estado, "CERRADA") == 0)
             {
                 ordenesCerradas++;
                 totalManoObra += static_cast<double>(ord.manoObra);
@@ -267,7 +267,7 @@ void reporteFacturacionMecanicos()
             }
         }
 
-        std::cout << mec.nombre << (mec.eliminado ? " (BAJA)" : "")
+        std::cout << mec.getNombre() << (mec.getEliminado() ? " (BAJA)" : "")
                   << " | " << ordenesCerradas
                   << " | " << totalManoObra
                   << " | " << totalRepuestos << "\n";
