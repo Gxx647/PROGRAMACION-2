@@ -131,7 +131,7 @@ int registrarRepuestoLogica(const char *codigo, const char *nombre, const char *
     {
         if (leerRegistroPorID(RUTA_REPUESTOS, i, existente))
         {
-            if (!existente.eliminado && strcmp(existente.codigo, codigo) == 0)
+            if (!existente.getEliminado() && strcmp(existente.getCodigo(), codigo) == 0)
             {
                 return -2;
             }
@@ -139,17 +139,12 @@ int registrarRepuestoLogica(const char *codigo, const char *nombre, const char *
     }
 
     Repuesto nuevo;
-    memset(&nuevo, 0, sizeof(Repuesto));
-
-    strncpy(nuevo.codigo, codigo, 19);
-    nuevo.codigo[19] = '\0';
-    strncpy(nuevo.nombre, nombre, 99);
-    nuevo.nombre[99] = '\0';
-    strncpy(nuevo.marca, marca, 49);
-    nuevo.marca[49] = '\0';
-    nuevo.precio = precio;
-    nuevo.stock = stock;
-    nuevo.stockMinimo = stockMinimo;
+    nuevo.setCodigo(codigo);
+    nuevo.setNombre(nombre);
+    nuevo.setMarca(marca);
+    nuevo.setPrecio(precio);
+    nuevo.setStock(stock);
+    nuevo.setStockMinimo(stockMinimo);
 
     return guardarRegistro(RUTA_REPUESTOS, nuevo);
 }
@@ -188,13 +183,13 @@ int crearOrdenServicioLogica(const char *fecha, const char *falla, int km, int i
     {
         if (leerRegistroPorID(RUTA_ORDENES, i, existente))
         {
-            if (strcmp(existente.estado, "ABIERTA") == 0)
+            if (strcmp(existente.getEstado(), "ABIERTA") == 0)
             {
-                if (existente.idVehiculo == idVehiculo)
+                if (existente.getIdVehiculo() == idVehiculo)
                 {
                     return -6;
                 }
-                if (existente.idMecanico == idMecanico)
+                if (existente.getIdMecanico() == idMecanico)
                 {
                     abiertasMecanico++;
                 }
@@ -210,19 +205,7 @@ int crearOrdenServicioLogica(const char *fecha, const char *falla, int km, int i
         return -8;
     }
 
-    OrdenServicio nueva;
-    memset(&nueva, 0, sizeof(OrdenServicio));
-
-    nueva.idVehiculo = idVehiculo;
-    nueva.idMecanico = idMecanico;
-    strncpy(nueva.fechaApertura, fecha, 10);
-    nueva.fechaApertura[10] = '\0';
-    strncpy(nueva.descripcionFalla, falla, 199);
-    nueva.descripcionFalla[199] = '\0';
-    strcpy(nueva.estado, "ABIERTA");
-    nueva.kilometrajeIngreso = km;
-    nueva.manoObra = 0;
-    nueva.totalLineas = 0;
+    OrdenServicio nueva(idVehiculo,idMecanico, fecha, falla, km);
 
     int idOrden = guardarRegistro(RUTA_ORDENES, nueva);
     if (idOrden < 0)
@@ -230,7 +213,7 @@ int crearOrdenServicioLogica(const char *fecha, const char *falla, int km, int i
         return -1;
     }
 
-    veh.getKilometraje();
+    veh.setKilometraje(km);
     if (!sobrescribirRegistro(RUTA_VEHICULOS, idVehiculo, veh))
     {
         return -1;
@@ -250,7 +233,7 @@ int agregarRepuestoAOrdenLogica(int idOrden, int idRepuesto, int cantidad)
     {
         return -3;
     }
-    if (strcmp(orden.estado, "ABIERTA") != 0)
+    if (strcmp(orden.getEstado(), "ABIERTA") != 0)
     {
         return -4;
     }
@@ -260,48 +243,18 @@ int agregarRepuestoAOrdenLogica(int idOrden, int idRepuesto, int cantidad)
     {
         return -5;
     }
-    if (rep.eliminado)
+    if (rep.getEliminado())
     {
         return -5;
     }
-    if (rep.stock < cantidad)
+    if (rep.getStock() < cantidad)
     {
         return -7;
     }
 
-    int posLinea = -1;
-    for (int i = 0; i < orden.totalLineas; i++)
-    {
-        if (orden.lineasDetalle[i].idRepuesto == idRepuesto)
-        {
-            posLinea = i;
-            break;
-        }
-    }
-
-    if (posLinea == -1)
-    {
-        // Linea nueva
-        if (orden.totalLineas >= MAX_LINEAS_DETALLE)
-        {
-            return -8;
-        }
-
-        posLinea = orden.totalLineas;
-        orden.lineasDetalle[posLinea].idRepuesto = rep.id;
-        strncpy(orden.lineasDetalle[posLinea].codigoRepuesto, rep.codigo, 19);
-        orden.lineasDetalle[posLinea].codigoRepuesto[19] = '\0';
-        strncpy(orden.lineasDetalle[posLinea].nombreRepuesto, rep.nombre, 99);
-        orden.lineasDetalle[posLinea].nombreRepuesto[99] = '\0';
-        orden.lineasDetalle[posLinea].cantidad = cantidad;
-        orden.lineasDetalle[posLinea].precioHistorico = rep.precio;
-        orden.lineasDetalle[posLinea].activo = true;
-        orden.totalLineas++;
-    }
-    else
-    {
-
-        orden.lineasDetalle[posLinea].cantidad += cantidad;
+    bool exito = orden.agregarLinea(rep.getID(), rep.getCodigo(), rep.getNombre(), cantidad, rep.getPrecio());
+    if (!exito) {
+        return -8; 
     }
 
     if (!sobrescribirRegistro(RUTA_ORDENES, idOrden, orden))
@@ -309,7 +262,7 @@ int agregarRepuestoAOrdenLogica(int idOrden, int idRepuesto, int cantidad)
         return -1;
     }
 
-    rep.stock -= cantidad;
+    rep.setStock(rep.getStock() - cantidad);
     if (!sobrescribirRegistro(RUTA_REPUESTOS, idRepuesto, rep))
     {
         return -1;
@@ -324,7 +277,7 @@ int cerrarOrdenServicioLogica(int idOrden, float manoObra, double &costoRepuesto
     {
         return -2;
     }
-    if (strcmp(ordenOut.estado, "ABIERTA") != 0)
+    if (strcmp(ordenOut.getEstado(), "ABIERTA") != 0)
     {
         return -3;
     }
@@ -332,22 +285,20 @@ int cerrarOrdenServicioLogica(int idOrden, float manoObra, double &costoRepuesto
     {
         return -4;
     }
-    if (ordenOut.totalLineas == 0 && manoObra <= 0)
+    if (ordenOut.getTotalLineas() == 0 && manoObra <= 0)
     {
         return -5;
     }
 
-    double costoRepuestos = 0.0;
-    for (int i = 0; i < ordenOut.totalLineas; i++)
-    {
-        costoRepuestos += ordenOut.lineasDetalle[i].cantidad * ordenOut.lineasDetalle[i].precioHistorico;
-    }
+    double costoRepuestos = ordenOut.calcularTotalRepuestos();
 
-    ordenOut.manoObra = manoObra;
-    strcpy(ordenOut.estado, "CERRADA");
+    ordenOut.setManoObra(manoObra);
+    ordenOut.setEstado("CERRADA");
 
     time_t ahora = time(nullptr);
-    strftime(ordenOut.fechaCierre, 11, "%Y-%m-%d", localtime(&ahora));
+    char bufferFecha[11];
+    strftime(bufferFecha, 11, "%Y-%m-%d", localtime(&ahora));
+    ordenOut.setFechaCierre(bufferFecha);
 
     if (!sobrescribirRegistro(RUTA_ORDENES, idOrden, ordenOut))
     {
@@ -412,7 +363,7 @@ int eliminarVehiculoLogica(int idVehiculo)
     {
         if (leerRegistroPorID(RUTA_ORDENES, i, orden))
         {
-            if (orden.idVehiculo == idVehiculo)
+            if (orden.getIdVehiculo() == idVehiculo)
             {
                 return -4;
             }
@@ -449,7 +400,7 @@ int darDeBajaMecanicoLogica(int idMecanico)
     {
         if (leerRegistroPorID(RUTA_ORDENES, i, orden))
         {
-            if (orden.idMecanico == idMecanico && strcmp(orden.estado, "ABIERTA") == 0)
+            if (orden.getIdMecanico() == idMecanico && strcmp(orden.getEstado(), "ABIERTA") == 0)
             {
                 return -4;
             }
@@ -475,12 +426,12 @@ int entradaMercanciaLogica(int idRepuesto, int cantidad)
     {
         return -2;
     }
-    if (rep.eliminado)
+    if (rep.getEliminado())
     {
         return -3;
     }
 
-    rep.stock += cantidad;
+    rep.setStock(rep.getStock() + cantidad);
     if (!sobrescribirRegistro(RUTA_REPUESTOS, idRepuesto, rep))
     {
         return -1;
@@ -500,12 +451,12 @@ int cambiarPrecioRepuestoLogica(int idRepuesto, float nuevoPrecio)
     {
         return -2;
     }
-    if (rep.eliminado)
+    if (rep.getEliminado())
     {
         return -3;
     }
 
-    rep.precio = nuevoPrecio;
+    rep.setPrecio(nuevoPrecio);
     if (!sobrescribirRegistro(RUTA_REPUESTOS, idRepuesto, rep))
     {
         return -1;
@@ -520,7 +471,7 @@ int eliminarRepuestoLogica(int idRepuesto)
     {
         return -2;
     }
-    if (rep.eliminado)
+    if (rep.getEliminado())
     {
         return -3;
     }
@@ -536,9 +487,9 @@ int eliminarRepuestoLogica(int idRepuesto)
     {
         if (leerRegistroPorID(RUTA_ORDENES, i, orden))
         {
-            for (int j = 0; j < orden.totalLineas; j++)
+            for (int j = 0; j < orden.getTotalLineas(); j++)
             {
-                if (orden.lineasDetalle[j].activo && orden.lineasDetalle[j].idRepuesto == idRepuesto)
+                if (orden.getLinea(j).activo && orden.getLinea(j).idRepuesto == idRepuesto)
                 {
                     return -4;
                 }
@@ -560,15 +511,15 @@ int quitarRepuestoDeOrdenLogica(int idOrden, int idRepuesto)
     {
         return -2;
     }
-    if (strcmp(orden.estado, "ABIERTA") != 0)
+    if (strcmp(orden.getEstado(), "ABIERTA") != 0)
     {
         return -3;
     }
 
     int indiceLinea = -1;
-    for (int i = 0; i < orden.totalLineas; i++)
+    for (int i = 0; i < orden.getTotalLineas(); i++)
     {
-        if (orden.lineasDetalle[i].activo && orden.lineasDetalle[i].idRepuesto == idRepuesto)
+        if (orden.getLinea(i).activo && orden.getLinea(i).idRepuesto == idRepuesto)
         {
             indiceLinea = i;
             break;
@@ -579,14 +530,13 @@ int quitarRepuestoDeOrdenLogica(int idOrden, int idRepuesto)
         return -4;
     }
 
-    int cantidadDevolver = orden.lineasDetalle[indiceLinea].cantidad;
-
-    for (int i = indiceLinea; i < orden.totalLineas - 1; i++)
+    if (indiceLinea == -1)
     {
-        orden.lineasDetalle[i] = orden.lineasDetalle[i + 1];
+        return -4;
     }
-    orden.totalLineas--;
-    memset(&orden.lineasDetalle[orden.totalLineas], 0, sizeof(DetalleLineaOrden));
+
+    int cantidadDevolver = orden.getLinea(indiceLinea).cantidad;
+    orden.quitarLinea(idRepuesto); 
 
     Repuesto rep;
     bool tieneRepuesto = (idRepuesto > 0 && leerRegistroPorID(RUTA_REPUESTOS, idRepuesto, rep));
@@ -597,7 +547,21 @@ int quitarRepuestoDeOrdenLogica(int idOrden, int idRepuesto)
     }
     if (tieneRepuesto)
     {
-        rep.stock += cantidadDevolver;
+        rep.setStock(rep.getStock() + cantidadDevolver);
+        if (!sobrescribirRegistro(RUTA_REPUESTOS, idRepuesto, rep))
+        {
+            return -1;
+        }
+    }
+    return 1;
+
+    if (!sobrescribirRegistro(RUTA_ORDENES, idOrden, orden))
+    {
+        return -1;
+    }
+    if (tieneRepuesto)
+    {
+        rep.setStock(rep.getStock() + cantidadDevolver);
         if (!sobrescribirRegistro(RUTA_REPUESTOS, idRepuesto, rep))
         {
             return -1;
@@ -612,28 +576,27 @@ int anularOrdenLogica(int idOrden, OrdenServicio &ordenOut)
     {
         return -2;
     }
-    if (strcmp(ordenOut.estado, "ABIERTA") != 0 && strcmp(ordenOut.estado, "CERRADA") != 0)
+    if (strcmp(ordenOut.getEstado(), "ABIERTA") != 0 && strcmp(ordenOut.getEstado(), "CERRADA") != 0)
     {
         return -3;
     }
 
-    strcpy(ordenOut.estado, "ANULADA");
+    ordenOut.setEstado("ANULADA");
     if (!sobrescribirRegistro(RUTA_ORDENES, idOrden, ordenOut))
     {
         return -1;
     }
 
-    for (int i = 0; i < ordenOut.totalLineas; i++)
+    for (int i = 0; i < ordenOut.getTotalLineas(); i++)
     {
-        if (ordenOut.lineasDetalle[i].activo)
+        if (ordenOut.getLinea(i).activo)
         {
             Repuesto rep;
-            int idRep = ordenOut.lineasDetalle[i].idRepuesto;
+            int idRep = ordenOut.getLinea(i).idRepuesto;
             if (idRep > 0 && leerRegistroPorID(RUTA_REPUESTOS, idRep, rep))
             {
-                rep.stock += ordenOut.lineasDetalle[i].cantidad;
-                if (!sobrescribirRegistro(RUTA_REPUESTOS, idRep, rep))
-                {
+                rep.setStock(rep.getStock() + ordenOut.getLinea(i).cantidad);
+                if (!sobrescribirRegistro(RUTA_REPUESTOS, idRep, rep)){
                     return -1;
                 }
             }
@@ -741,7 +704,7 @@ int obtenerRepuestoPorIDLogica(int idRepuesto, Repuesto &repOut)
         return -2;
     }
 
-    if (repOut.eliminado)
+    if (repOut.getEliminado())
     {
         return -2;
     }
@@ -766,12 +729,12 @@ int buscarRepuestosLogica(const char *texto, Repuesto resultados[], int &cantida
     for (int i = 1; i <= header.cantidadRegistros; i++)
     {
         Repuesto actual;
-        if (!leerRegistroPorID(RUTA_REPUESTOS, i, actual) || actual.eliminado)
+        if (!leerRegistroPorID(RUTA_REPUESTOS, i, actual) || actual.getEliminado())
         {
             continue;
         }
-        if (!contieneIgnorandoMayusculas(actual.codigo, texto) &&
-            !contieneIgnorandoMayusculas(actual.nombre, texto))
+        if (!contieneIgnorandoMayusculas(actual.getCodigo(), texto) &&
+            !contieneIgnorandoMayusculas(actual.getNombre(), texto))
         {
             continue;
         }
@@ -818,8 +781,8 @@ int listarOrdenesPorEstadoLogica(const char *estado, OrdenServicio resultados[],
     for (int i = 1; i <= header.cantidadRegistros; i++)
     {
         OrdenServicio actual;
-        if (!leerRegistroPorID(RUTA_ORDENES, i, actual) || actual.eliminado ||
-            strcmp(actual.estado, estado) != 0)
+        if (!leerRegistroPorID(RUTA_ORDENES, i, actual) || actual.getEliminado() ||
+            strcmp(actual.getEstado(), estado) != 0)
         {
             continue;
         }
@@ -849,9 +812,9 @@ int contarOrdenesAbiertasMecanicoLogica(int idMecanico)
     OrdenServicio orden;
     for (int i = 1; i <= header.cantidadRegistros; i++)
     {
-        if (leerRegistroPorID(RUTA_ORDENES, i, orden) && !orden.eliminado)
+        if (leerRegistroPorID(RUTA_ORDENES, i, orden) && !orden.getEliminado())
         {
-            if (orden.idMecanico == idMecanico && strcmp(orden.estado, "ABIERTA") == 0)
+            if (orden.getIdMecanico() == idMecanico && strcmp(orden.getEstado(), "ABIERTA") == 0)
             {
                 abiertas++;
             }

@@ -170,12 +170,12 @@ void verificarIntegridad()
             if (leerRegistroPorID(RUTA_REPUESTOS, i, r))
             {
                 repuestosVerificados++;
-                if (!r.eliminado)
+                if (!r.getEliminado())
                     activosRealesRep++;
-                if (r.stock < 0)
+                if (r.getStock() < 0)
                 {
-                    std::cout << "ROTO: Repuesto ID " << r.id << " (" << r.codigo
-                              << ") tiene stock negativo (" << r.stock << ")\n";
+                    std::cout << "ROTO: Repuesto ID " << r.getID() << " (" << r.getCodigo()
+                              << ") tiene stock negativo (" << r.getStock() << ")\n";
                     problemas++;
                 }
             }
@@ -213,53 +213,53 @@ void verificarIntegridad()
             if (leerRegistroPorID(RUTA_ORDENES, i, o))
             {
                 ordenesVerificadas++;
-                if (!o.eliminado)
+                if (!o.getEliminado())
                     activosRealesOrd++;
 
-                bool esAbierta = (std::strcmp(o.estado, "ABIERTA") == 0);
+                bool esAbierta = (std::strcmp(o.getEstado(), "ABIERTA") == 0);
 
                 Vehiculo v;
-                bool existeV = (o.idVehiculo > 0 && leerRegistroPorID(RUTA_VEHICULOS, o.idVehiculo, v));
+                bool existeV = (o.getIdVehiculo() > 0 && leerRegistroPorID(RUTA_VEHICULOS, o.getIdVehiculo(), v));
                 if (!existeV)
                 {
-                    std::cout << "ROTO: Orden #" << o.id << " apunta al vehiculo ID "
-                              << o.idVehiculo << " (no existe en vehiculos.bin)\n";
+                    std::cout << "ROTO: Orden #" << o.getID() << " apunta al vehiculo ID "
+                              << o.getIdVehiculo() << " (no existe en vehiculos.bin)\n";
                     problemas++;
                 }
                 else if (esAbierta && v.getEliminado())
                 {
-                    std::cout << "ROTO: Orden ABIERTA #" << o.id << " apunta al vehiculo ID "
-                              << o.idVehiculo << " que esta eliminado\n";
+                    std::cout << "ROTO: Orden ABIERTA #" << o.getID() << " apunta al vehiculo ID "
+                              << o.getIdVehiculo() << " que esta eliminado\n";
                     problemas++;
                 }
 
                 Mecanico m;
-                bool existeM = (o.idMecanico > 0 && leerRegistroPorID(RUTA_MECANICOS, o.idMecanico, m));
+                bool existeM = (o.getIdMecanico() > 0 && leerRegistroPorID(RUTA_MECANICOS, o.getIdMecanico(), m));
                 if (!existeM)
                 {
-                    std::cout << "ROTO: Orden #" << o.id << " apunta al mecanico ID "
-                              << o.idMecanico << " (no existe en mecanicos.bin)\n";
+                    std::cout << "ROTO: Orden #" << o.getID() << " apunta al mecanico ID "
+                              << o.getIdMecanico() << " (no existe en mecanicos.bin)\n";
                     problemas++;
                 }
                 else if (esAbierta && m.getEliminado())
                 {
-                    std::cout << "ROTO: Orden ABIERTA #" << o.id << " apunta al mecanico ID "
-                              << o.idMecanico << " que esta dado de baja\n";
+                    std::cout << "ROTO: Orden ABIERTA #" << o.getID() << " apunta al mecanico ID "
+                              << o.getIdMecanico() << " que esta dado de baja\n";
                     problemas++;
                 }
 
-                int limiteLineas = o.totalLineas;
+                int limiteLineas = o.getTotalLineas();
                 if (limiteLineas > MAX_LINEAS_DETALLE)
                     limiteLineas = MAX_LINEAS_DETALLE;
                 for (int j = 0; j < limiteLineas; j++)
                 {
-                    if (o.lineasDetalle[j].activo)
+                    if (o.getLinea(j).activo)
                     {
                         Repuesto r;
-                        int idRep = o.lineasDetalle[j].idRepuesto;
+                        int idRep = o.getLinea(j).idRepuesto;
                         if (idRep <= 0 || !leerRegistroPorID(RUTA_REPUESTOS, idRep, r))
                         {
-                            std::cout << "ROTO: Orden #" << o.id << " linea " << (j + 1)
+                            std::cout << "ROTO: Orden #" << o.getID() << " linea " << (j + 1)
                                       << " apunta al repuesto ID " << idRep
                                       << " (no existe en repuestos.bin)\n";
                             problemas++;

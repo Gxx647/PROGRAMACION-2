@@ -9,32 +9,32 @@ namespace
     double calcularTotalOrden(const OrdenServicio &o)
     {
         double totalRepuestos = 0.0;
-        int limite = o.totalLineas;
+        int limite = o.getTotalLineas();
         if (limite > MAX_LINEAS_DETALLE)
             limite = MAX_LINEAS_DETALLE;
         for (int i = 0; i < limite; i++)
         {
-            if (o.lineasDetalle[i].activo)
+            if (o.getLinea(i).activo)
             {
-                totalRepuestos += static_cast<double>(o.lineasDetalle[i].cantidad) *
-                                  static_cast<double>(o.lineasDetalle[i].precioHistorico);
+                totalRepuestos += static_cast<double>(o.getLinea(i).cantidad) *
+                                  static_cast<double>(o.getLinea(i).precioHistorico);
             }
         }
-        return static_cast<double>(o.manoObra) + totalRepuestos;
+        return static_cast<double>(o.getManoObra()) + totalRepuestos;
     }
 
     double calcularRepuestosOrden(const OrdenServicio &o)
     {
         double totalRepuestos = 0.0;
-        int limite = o.totalLineas;
+        int limite = o.getTotalLineas();
         if (limite > MAX_LINEAS_DETALLE)
             limite = MAX_LINEAS_DETALLE;
         for (int i = 0; i < limite; i++)
         {
-            if (o.lineasDetalle[i].activo)
+            if (o.getLinea(i).activo)
             {
-                totalRepuestos += static_cast<double>(o.lineasDetalle[i].cantidad) *
-                                  static_cast<double>(o.lineasDetalle[i].precioHistorico);
+                totalRepuestos += static_cast<double>(o.getLinea(i).cantidad) *
+                                  static_cast<double>(o.getLinea(i).precioHistorico);
             }
         }
         return totalRepuestos;
@@ -94,22 +94,22 @@ void reporteHistorialVehiculo(const char *placa)
     for (int i = 1; i <= hOrd.cantidadRegistros; i++)
     {
         OrdenServicio o;
-        if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.eliminado && o.idVehiculo == veh.getID())
+        if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.getEliminado() && o.getIdVehiculo() == veh.getID())
         {
             cantidadOrdenes++;
 
             Mecanico m;
-            bool okMec = (o.idMecanico > 0 && leerRegistroPorID(RUTA_MECANICOS, o.idMecanico, m));
+            bool okMec = (o.getIdMecanico() > 0 && leerRegistroPorID(RUTA_MECANICOS, o.getIdMecanico(), m));
             double totalOrden = calcularTotalOrden(o);
 
-            std::cout << "Orden #" << o.id
-                      << " | Fecha: " << o.fechaApertura
+            std::cout << "Orden #" << o.getID()
+                      << " | Fecha: " << o.getFechaApertura()
                       << " | Mecanico: " << (okMec ? m.getNombre() : "Desconocido")
                       << (okMec && m.getEliminado() ? " [BAJA]" : "")
-                      << " | Estado: " << o.estado
+                      << " | Estado: " << o.getEstado()
                       << " | Total: $" << totalOrden << "\n";
 
-            if (std::strcmp(o.estado, "CERRADA") == 0)
+            if (std::strcmp(o.getEstado(), "CERRADA") == 0)
             {
                 totalFacturadoCerradas += totalOrden;
             }
@@ -169,17 +169,17 @@ void reporteRepuestosMasUtilizados()
         for (int oIdx = 1; oIdx <= hOrd.cantidadRegistros; oIdx++)
         {
             OrdenServicio ord;
-            if (leerRegistroPorID(RUTA_ORDENES, oIdx, ord) && !ord.eliminado &&
-                std::strcmp(ord.estado, "CERRADA") == 0)
+            if (leerRegistroPorID(RUTA_ORDENES, oIdx, ord) && !ord.getEliminado() &&
+                std::strcmp(ord.getEstado(), "CERRADA") == 0)
             {
-                int limite = ord.totalLineas;
+                int limite = ord.getTotalLineas();
                 if (limite > MAX_LINEAS_DETALLE)
                     limite = MAX_LINEAS_DETALLE;
                 for (int l = 0; l < limite; l++)
                 {
-                    if (ord.lineasDetalle[l].activo && ord.lineasDetalle[l].idRepuesto == rep.id)
+                    if (ord.getLinea(l).activo && ord.getLinea(l).idRepuesto == rep.getID())
                     {
-                        acumulado += ord.lineasDetalle[l].cantidad;
+                        acumulado += ord.getLinea(l).cantidad;
                     }
                 }
             }
@@ -187,10 +187,10 @@ void reporteRepuestosMasUtilizados()
 
         if (acumulado > 0)
         {
-            TopItem candidato = {rep.id, "", "", acumulado};
-            std::strncpy(candidato.codigo, rep.codigo, 19);
+            TopItem candidato = {rep.getID(), "", "", acumulado};
+            std::strncpy(candidato.codigo, rep.getCodigo(), 19);
             candidato.codigo[19] = '\0';
-            std::strncpy(candidato.nombre, rep.nombre, 99);
+            std::strncpy(candidato.nombre, rep.getNombre(), 99);
             candidato.nombre[99] = '\0';
 
             int pos = -1;
@@ -258,11 +258,11 @@ void reporteFacturacionMecanicos()
         for (int oIdx = 1; oIdx <= hOrd.cantidadRegistros; oIdx++)
         {
             OrdenServicio ord;
-            if (leerRegistroPorID(RUTA_ORDENES, oIdx, ord) && !ord.eliminado &&
-                ord.idMecanico == mec.getID() && std::strcmp(ord.estado, "CERRADA") == 0)
+            if (leerRegistroPorID(RUTA_ORDENES, oIdx, ord) && !ord.getEliminado() &&
+                ord.getIdMecanico() == mec.getID() && std::strcmp(ord.getEstado(), "CERRADA") == 0)
             {
                 ordenesCerradas++;
-                totalManoObra += static_cast<double>(ord.manoObra);
+                totalManoObra += static_cast<double>(ord.getManoObra());
                 totalRepuestos += calcularRepuestosOrden(ord);
             }
         }

@@ -42,8 +42,8 @@ namespace {
         int abiertas = 0;
         for (int i = 1; i <= hOrd.cantidadRegistros; i++) {
             OrdenServicio o;
-            if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.eliminado) {
-                if (o.idMecanico == idMecanico && strcmp(o.estado, "ABIERTA") == 0) {
+            if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.getEliminado()) {
+                if (o.getIdMecanico() == idMecanico && strcmp(o.getEstado(), "ABIERTA") == 0) {
                     abiertas++;
                 }
             }
@@ -80,13 +80,13 @@ void mostrarMecanico(const Mecanico &m) {
 }
 
 void mostrarRepuesto(const Repuesto &r) {
-    cout << "ID: " << r.id
-         << " | Cod: " << r.codigo
-         << " | " << r.nombre
-         << " | Marca: " << r.marca
-         << " | Precio: $" << r.precio
-         << " | Stock: " << r.stock;
-    if (r.stock <= r.stockMinimo) {
+    cout << "ID: " << r.getID()
+         << " | Cod: " << r.getCodigo()
+         << " | " << r.getCodigo()
+         << " | Marca: " << r.getMarca()
+         << " | Precio: $" << r.getPrecio()
+         << " | Stock: " << r.getStock();
+    if (r.getStock() <= r.getStockMinimo()) {
         cout << "  [BAJO STOCK]";
     }
     cout << "\n";
@@ -95,22 +95,17 @@ void mostrarRepuesto(const Repuesto &r) {
 void mostrarOrden(const OrdenServicio &o) {
     Vehiculo v;
     Mecanico m;
-    bool okV = leerRegistroPorID(RUTA_VEHICULOS, o.idVehiculo, v);
-    bool okM = leerRegistroPorID(RUTA_MECANICOS, o.idMecanico, m);
+    bool okV = leerRegistroPorID(RUTA_VEHICULOS, o.getIdVehiculo(), v);
+    bool okM = leerRegistroPorID(RUTA_MECANICOS, o.getIdMecanico(), m);
 
-    double total = o.manoObra;
-    for (int i = 0; i < o.totalLineas; i++) {
-        if (o.lineasDetalle[i].activo) {
-            total += o.lineasDetalle[i].cantidad * o.lineasDetalle[i].precioHistorico;
-        }
-    }
+    double total = o.getManoObra() + o.calcularTotalRepuestos();
 
-    cout << "Orden #" << o.id
-         << " | Estado: " << o.estado
+    cout << "Orden #" << o.getID()
+         << " | Estado: " << o.getEstado()
          << " | Vehiculo: " << (okV ? v.getPlaca() : "???")
          << " | Mecanico: " << (okM ? m.getNombre() : "???")
-         << " | Apertura: " << o.fechaApertura
-         << " | Lineas: " << o.totalLineas
+         << " | Apertura: " << o.getFechaApertura()
+         << " | Lineas: " << o.getTotalLineas()
          << " | Total: $" << total << "\n";
 }
 
@@ -386,7 +381,7 @@ void menuMostrarRepuestos() {
     int mostrados = 0;
     for (int i = 1; i <= h.cantidadRegistros; i++) {
         Repuesto r;
-        if (leerRegistroPorID(RUTA_REPUESTOS, i, r) && !r.eliminado) {
+        if (leerRegistroPorID(RUTA_REPUESTOS, i, r) && !r.getEliminado()) {
             mostrarRepuesto(r);
             mostrados++;
         }
@@ -542,7 +537,7 @@ void menuAgregarRepuesto() {
     } else if (res == -4) {
         OrdenServicio ordActual;
         if (obtenerOrdenPorIDLogica(idOrden, ordActual) == 1) {
-            cout << "[ERROR]: La orden no esta ABIERTA (estado actual: " << ordActual.estado << ").\n";
+            cout << "[ERROR]: La orden no esta ABIERTA (estado actual: " << ordActual.getEstado() << ").\n";
         } else {
             cout << "[ERROR]: La orden no esta ABIERTA.\n";
         }
@@ -576,7 +571,7 @@ void menuQuitarRepuesto() {
     } else if (res == -3) {
         OrdenServicio ordActual;
         if (obtenerOrdenPorIDLogica(idOrden, ordActual) == 1) {
-            cout << "[ERROR]: Solo se pueden quitar repuestos en ordenes ABIERTAS (estado actual: " << ordActual.estado << ").\n";
+            cout << "[ERROR]: Solo se pueden quitar repuestos en ordenes ABIERTAS (estado actual: " << ordActual.getEstado() << ").\n";
         } else {
             cout << "[ERROR]: Solo se pueden quitar repuestos en ordenes ABIERTAS.\n";
         }
@@ -606,19 +601,19 @@ void menuCerrarOrden() {
     if (res == 1) {
         Vehiculo vehFactura;
         Mecanico mecFactura;
-        bool okVeh = leerRegistroPorID(RUTA_VEHICULOS, ordenEn.idVehiculo, vehFactura);
-        bool okMec = leerRegistroPorID(RUTA_MECANICOS, ordenEn.idMecanico, mecFactura);
+        bool okVeh = leerRegistroPorID(RUTA_VEHICULOS, ordenEn.getIdVehiculo(), vehFactura);
+        bool okMec = leerRegistroPorID(RUTA_MECANICOS, ordenEn.getIdMecanico(), mecFactura);
 
         cout << "\n=========== FACTURA ===========\n";
-        cout << "Orden #"       << ordenEn.id << "\n";
+        cout << "Orden #"       << ordenEn.getID() << "\n";
         cout << "Vehiculo     : " << (okVeh ? vehFactura.getPlaca() : "No disponible")
              << (okVeh ? (string(" - ") + vehFactura.getMarca() + " " + vehFactura.getModelo()) : "") << "\n";
         cout << "Mecanico     : " << (okMec ? mecFactura.getNombre() : "No disponible")
              << (okMec && mecFactura.getEliminado() ? " [BAJA]" : "") << "\n";
-        cout << "Falla        : " << ordenEn.descripcionFalla << "\n";
-        cout << "Fecha cierre : " << ordenEn.fechaCierre << "\n";
+        cout << "Falla        : " << ordenEn.getDescripcionFalla() << "\n";
+        cout << "Fecha cierre : " << ordenEn.getFechaCierre() << "\n";
         cout << "--------------------------------\n";
-        cout << "Mano de obra : $" << ordenEn.manoObra << "\n";
+        cout << "Mano de obra : $" << ordenEn.getManoObra() << "\n";
         cout << "Repuestos    : $" << costoRepuestos << "\n";
         cout << "--------------------------------\n";
         cout << "TOTAL        : $" << totalPagar << "\n";
@@ -626,7 +621,7 @@ void menuCerrarOrden() {
     } else if (res == -2) {
         cout << "[ERROR]: No existe la orden.\n";
     } else if (res == -3) {
-        cout << "[ERROR]: La orden no esta ABIERTA (estado actual: " << ordenEn.estado << ").\n";
+        cout << "[ERROR]: La orden no esta ABIERTA (estado actual: " << ordenEn.getEstado() << ").\n";
     } else if (res == -4) {
         cout << "[ERROR]: La mano de obra no puede ser negativa.\n";
     } else if (res == -5) {
@@ -646,11 +641,11 @@ void menuAnularOrden() {
     OrdenServicio ordenOut;
     int res = anularOrdenLogica(idOrden, ordenOut);
     if (res == 1) {
-        cout << "Orden #" << ordenOut.id << " ANULADA en " << RUTA_ORDENES << ". Se devolvio el stock en " << RUTA_REPUESTOS << ".\n";
+        cout << "Orden #" << ordenOut.getID() << " ANULADA en " << RUTA_ORDENES << ". Se devolvio el stock en " << RUTA_REPUESTOS << ".\n";
     } else if (res == -2) {
         cout << "[ERROR]: La orden no existe.\n";
     } else if (res == -3) {
-        cout << "[ERROR]: No se puede anular una orden en estado " << ordenOut.estado << ".\n";
+        cout << "[ERROR]: No se puede anular una orden en estado " << ordenOut.getEstado() << ".\n";
     } else {
         cout << "[ERROR]: Fallo al anular en " << RUTA_ORDENES << " o actualizar " << RUTA_REPUESTOS << ".\n";
     }
@@ -667,7 +662,7 @@ void menuMostrarOrdenes() {
     int mostradas = 0;
     for (int i = 1; i <= h.cantidadRegistros; i++) {
         OrdenServicio o;
-        if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.eliminado) {
+        if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.getEliminado()) {
             mostrarOrden(o);
             mostradas++;
         }
@@ -678,23 +673,23 @@ void menuMostrarOrdenes() {
 }
 
 void mostrarDetalleOrden(const OrdenServicio &o) {
-    cout << "  Falla: " << o.descripcionFalla << " | Km ingreso: " << o.kilometrajeIngreso << "\n";
-    if (strcmp(o.estado, "CERRADA") == 0) {
-        cout << "  Fecha de cierre: " << o.fechaCierre << "\n";
+    cout << "  Falla: " << o.getDescripcionFalla() << " | Km ingreso: " << o.getKilometrajeIngreso() << "\n";
+    if (strcmp(o.getEstado(), "CERRADA") == 0) {
+        cout << "  Fecha de cierre: " << o.getFechaCierre() << "\n";
     }
-    if (o.totalLineas == 0) {
+    if (o.getTotalLineas() == 0) {
         cout << "  (sin lineas de detalle)\n";
     }
-    for (int i = 0; i < o.totalLineas; i++) {
-        if (o.lineasDetalle[i].activo) {
-            cout << "  " << (i + 1) << ". [" << o.lineasDetalle[i].codigoRepuesto << "] "
-                 << o.lineasDetalle[i].nombreRepuesto
-                 << " x" << o.lineasDetalle[i].cantidad
-                 << " @ $" << o.lineasDetalle[i].precioHistorico
-                 << " = $" << o.lineasDetalle[i].cantidad * o.lineasDetalle[i].precioHistorico << "\n";
+    for (int i = 0; i < o.getTotalLineas(); i++) {
+        if (o.getLinea(i).activo) {
+            cout << "  " << (i + 1) << ". [" << o.getLinea(i).codigoRepuesto << "] "
+                 << o.getLinea(i).nombreRepuesto
+                 << " x" << o.getLinea(i).cantidad
+                 << " @ $" << o.getLinea(i).precioHistorico
+                 << " = $" << o.getLinea(i).cantidad * o.getLinea(i).precioHistorico << "\n";
         }
     }
-    cout << "  Mano de obra: $" << o.manoObra << "\n";
+    cout << "  Mano de obra: $" << o.getManoObra() << "\n";
 }
 
 void menuBuscarVehiculoPorID() {
