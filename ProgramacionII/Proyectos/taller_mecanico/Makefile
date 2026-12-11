@@ -1,7 +1,7 @@
 CXX       := g++
 CXXFLAGS  := -std=c++17 -Wall -Wextra -I. -MMD -MP
 TARGET    := taller.exe
-SRCS      := main.cpp logica.cpp persistencia.cpp presentacion.cpp mantenimiento.cpp reportes.cpp Vehiculos/Vehiculo.cpp mecanicos/Mecanicos.cpp Repuestos/Repuestos.cpp Ordenes/OrdenServicios.cpp
+SRCS := main.cpp interfaz/Interfaz.cpp mantenimiento.cpp reportes.cpp persistencia/persistencia.cpp persistencia/GestorArchivos.cpp utilidades/Validaciones.cpp utilidades/Formatos.cpp vehiculos/Vehiculo.cpp vehiculos/OperacionesVehiculos.cpp mecanicos/Mecanicos.cpp mecanicos/OperacionesMecanicos.cpp repuestos/Repuestos.cpp repuestos/OperacionesRepuestos.cpp ordenes/OrdenServicios.cpp ordenes/OperacionesOrdenes.cpp 
 OBJS      := $(SRCS:.cpp=.o)
 DEPS      := $(OBJS:.o=.d)
 
@@ -16,4 +16,4 @@ $(TARGET): $(OBJS)
 -include $(DEPS)
 
 clean:
-	$(OBJS) $(DEPS) $(TARGET)
+	del /Q $(subst /,\,$(OBJS)) $(subst /,\,$(DEPS)) $(TARGET) 2>nul

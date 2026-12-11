@@ -1,31 +1,33 @@
-# Sistema de Gestion de Taller Mecanico
+# Sistema de Gestión de Taller Mecánico (Proyecto 3)
 
-Aplicacion modular desarrollada en C++17 orientada a la administracion integral de un taller mecanico[cite: 10, 14]. El sistema gestiona vehiculos, personal tecnico, inventario de repuestos, ordenes de servicio, reportes y tareas de mantenimiento con persistencia binaria directa en disco mediante cabeceras (`ArchivoHeader`) y posicionamiento absoluto (`seekg`/`seekp`)[cite: 10, 14, 17, 20].
+Aplicación modular desarrollada en **C++17** utilizando **Programación Orientada a Objetos (POO)** para la administración integral de un taller mecánico. El sistema evolucionó de estructuras de datos planas a una arquitectura de clases encapsuladas, con una capa de persistencia genérica, separación de responsabilidades por dominio y compilación multiarchivo mediante `Makefile`.
 
 ## Autores
 * Ricardo Sobalvarro
 * Guillermo Arias
 
-## Caracteristicas Principales
-* **Persistencia Binaria en Disco:** Almacenamiento en archivos binarios dentro de `datos/` (`taller.bin`, `vehiculos.bin`, `mecanicos.bin`, `repuestos.bin` y `ordenes.bin`), con `ArchivoHeader` (`cantidadRegistros`, `proximoID`, `registrosActivos`, `version`)[cite: 10, 16, 17].
-* **Acceso Aleatorio y Borrado Logico:** Calculo directo de desplazamiento en bytes para lectura y sobrescritura por ID, conservando registros eliminados o dados de baja (`eliminado = true`) para no alterar posiciones ni referencias historicas[cite: 17].
-* **Estructuras de Tamano Fijo:** Uso de arreglos de caracteres (`char`) con `<cstring>` y un arreglo fijo de 15 lineas de detalle (`DetalleLineaOrden lineasDetalle[15]`) en `OrdenServicio` para mantener un tamano constante en disco[cite: 10, 11, 12].
-* **Ciclo de Vida de Ordenes e Inventario:** Creacion, agregado y retiro de repuestos (con ajuste y devolucion de stock), cierre con calculo de mano de obra, repuestos a precio historico y factura, y anulacion con reintegro de inventario[cite: 11, 18].
-* **Consultas, Reportes y Mantenimiento:** Busquedas por ID, placa, propietario, codigo/nombre o estado; reportes de historial por placa, top de repuestos en ordenes cerradas y facturacion por mecanico; respaldo (`crearBackup`) y revision de consistencia (`verificarIntegridad`)[cite: 14, 18, 20].
-* **Blindaje de Entrada:** Validacion de flujos con `std::cin`, limpieza de buffer y confirmacion previa de datos antes de registrar o actualizar[cite: 13, 18].
+## Características Principales
+* **Arquitectura POO y Encapsulamiento:** Las entidades (`Vehiculo`, `Mecanico`, `Repuesto`, `OrdenServicio`) son ahora clases con atributos privados, getters de lectura y setters con validación de estado. Se utilizan `static_assert` para garantizar que el tamaño en bytes (`sizeof`) y la propiedad `std::is_trivially_copyable` se mantengan intactos respecto al Proyecto 2.
+* **Persistencia Genérica con Templates:** Se implementó la clase `GestorArchivos`, que centraliza las operaciones de archivo (`guardar`, `leerPorID`, `sobreescribir`, `marcarComoEliminado`) usando templates, eliminando la duplicación de código en cada entidad.
+* **Modularización por Dominio:** El código fuente está separado en carpetas (`vehiculos/`, `mecanicos/`, `repuestos/`, `ordenes/`), donde cada una contiene su clase de entidad y su módulo de operaciones de negocio.
+* **Separación de la Interfaz (main reducido):** Toda la interacción con el usuario (`cin`/`cout`), menús y submenús se encapsuló en la clase `Interfaz`. El archivo `main.cpp` se redujo a 5 líneas, encargándose únicamente de inicializar el sistema y ceder el control.
+* **Utilidades Estáticas:** Se crearon las clases `Validaciones` y `Formatos` (con constructores eliminados para evitar su instanciación) para verificar formatos y estandarizar la presentación de datos.
+* **Compatibilidad Binaria Intacta:** Los archivos `.bin` del Proyecto 2 se abren y procesan sin conversión alguna, manteniendo el uso de `ArchivoHeader` y posicionamiento absoluto (`seekg`/`seekp`).
 
 ## Estructura del Proyecto
-* `estructura.h`: Definicion de `ArchivoHeader`, `Taller`, `Vehiculo`, `Mecanico`, `Repuesto`, `DetalleLineaOrden` y `OrdenServicio`[cite: 10].
-* `persistencia.h` y `persistencia.cpp`: Inicializacion de archivos y cabeceras, lectura/escritura del taller, calculo de posicion por ID y operaciones binarias genericas (`guardarRegistro`, `leerRegistroPorID`, `sobrescribirRegistro`, `marcarComoEliminado`)[cite: 16, 17].
-* `logica.h` y `logica.cpp`: Reglas de negocio, validaciones, CRUD, gestion de ordenes y funciones de consulta y busqueda[cite: 11, 12].
-* `presentacion.h` y `presentacion.cpp`: Menus, submenus, confirmacion de datos, listados (incluyendo ordenes abiertas por mecanico) y visualizacion de facturas y estados[cite: 5, 6, 18, 19].
-* `reportes.h` y `reportes.cpp`: Reportes de historial de vehiculo, repuestos mas utilizados en ordenes cerradas y facturacion por mecanico[cite: 20, 21].
-* `mantenimiento.h` y `mantenimiento.cpp`: Verificacion de integridad del sistema (`verificarIntegridad`) y creacion de respaldos (`crearBackup`)[cite: 7, 8, 14].
-* `main.cpp`: Inicializacion del sistema de archivos, configuracion inicial del taller y bucle del menu principal[cite: 13].
+*   `main.cpp`: Inicialización mínima y punto de entrada.
+*   `Makefile`: Script de compilación incremental (`.o`) y enlazado.
+*   `estructura.h`: Definición del `ArchivoHeader` y el `Taller`.
+*   `logica.h`: Archivo "hub" que agrupa las constantes globales e incluye los módulos de operaciones.
+*   **Carpetas de Dominio:**
+    *   `vehiculos/`, `mecanicos/`, `repuestos/`, `ordenes/`: Contienen las clases (`.hpp`/`.cpp`) y las operaciones lógicas de cada entidad (ej. `OperacionesVehiculos.cpp`).
+    *   `persistencia/`: Contiene la clase genérica `GestorArchivos.hpp/.cpp` y la inicialización del sistema.
+    *   `interfaz/`: Contiene la clase `Interfaz.hpp/.cpp` con todos los menús del sistema.
+    *   `utilidades/`: Contiene `Validaciones.hpp/.cpp` y `Formatos.hpp/.cpp`.
 
-## Requisitos de Compilacion y Ejecucion
-Se requiere un compilador de C++ compatible con el estandar **C++17** (como GCC/MinGW)[cite: 14].
+## Requisitos de Compilación y Ejecución
+Se requiere un compilador de C++ compatible con **C++17** (GCC/MinGW) y la herramienta `make`.
 
-Compila desde la carpeta raiz del proyecto:
+Para compilar desde la carpeta raíz:
 ```bash
-g++ -std=c++17 main.cpp persistencia.cpp logica.cpp mantenimiento.cpp reportes.cpp presentacion.cpp -o taller
+mingw32-make

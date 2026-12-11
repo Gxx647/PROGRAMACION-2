@@ -1,5 +1,6 @@
 #include "reportes.h"
-#include "persistencia.h"
+#include "persistencia/persistencia.h"
+#include "persistencia/GestorArchivo.hpp"
 #include "logica.h"
 #include <iostream>
 #include <cstring>
@@ -46,7 +47,7 @@ void reporteHistorialVehiculo(const char *placa)
     std::cout << "\n=== REPORTE 1: HISTORIAL DE VEHICULO ===\n";
 
     ArchivoHeader hVeh;
-    if (!leerHeader(RUTA_VEHICULOS, hVeh))
+    if (!GestorArchivos::leerHeader(RUTA_VEHICULOS, hVeh))
     {
         std::cout << "[ERROR]: No se pudo leer vehiculos.bin\n";
         return;
@@ -57,7 +58,7 @@ void reporteHistorialVehiculo(const char *placa)
     for (int i = 1; i <= hVeh.cantidadRegistros; i++)
     {
         Vehiculo actual;
-        if (leerRegistroPorID(RUTA_VEHICULOS, i, actual) && !actual.getEliminado())
+        if (GestorArchivos::leerPorID(RUTA_VEHICULOS, i, actual) && !actual.getEliminado())
         {
             if (std::strcmp(actual.getPlaca(), placa) == 0)
             {
@@ -82,7 +83,7 @@ void reporteHistorialVehiculo(const char *placa)
     std::cout << "----------------------------------------\n";
 
     ArchivoHeader hOrd;
-    if (!leerHeader(RUTA_ORDENES, hOrd))
+    if (!GestorArchivos::leerHeader(RUTA_ORDENES, hOrd))
     {
         std::cout << "[ERROR]: No se pudo leer ordenes.bin\n";
         return;
@@ -94,12 +95,12 @@ void reporteHistorialVehiculo(const char *placa)
     for (int i = 1; i <= hOrd.cantidadRegistros; i++)
     {
         OrdenServicio o;
-        if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.getEliminado() && o.getIdVehiculo() == veh.getID())
+        if (GestorArchivos::leerPorID(RUTA_ORDENES, i, o) && !o.getEliminado() && o.getIdVehiculo() == veh.getID())
         {
             cantidadOrdenes++;
 
             Mecanico m;
-            bool okMec = (o.getIdMecanico() > 0 && leerRegistroPorID(RUTA_MECANICOS, o.getIdMecanico(), m));
+            bool okMec = (o.getIdMecanico() > 0 && GestorArchivos::leerPorID(RUTA_MECANICOS, o.getIdMecanico(), m));
             double totalOrden = calcularTotalOrden(o);
 
             std::cout << "Orden #" << o.getID()
@@ -129,7 +130,7 @@ void reporteRepuestosMasUtilizados()
     std::cout << "\n=== REPORTE 2: REPUESTOS MAS UTILIZADOS (ORDENES CERRADAS) ===\n";
 
     ArchivoHeader hRep, hOrd;
-    if (!leerHeader(RUTA_REPUESTOS, hRep) || !leerHeader(RUTA_ORDENES, hOrd))
+    if (!GestorArchivos::leerHeader(RUTA_REPUESTOS, hRep) || !GestorArchivos::leerHeader(RUTA_ORDENES, hOrd))
     {
         std::cout << "[ERROR]: No se pudieron leer los archivos necesarios.\n";
         return;
@@ -162,14 +163,14 @@ void reporteRepuestosMasUtilizados()
     for (int rIdx = 1; rIdx <= hRep.cantidadRegistros; rIdx++)
     {
         Repuesto rep;
-        if (!leerRegistroPorID(RUTA_REPUESTOS, rIdx, rep))
+        if (!GestorArchivos::leerPorID(RUTA_REPUESTOS, rIdx, rep))
             continue;
 
         long long acumulado = 0;
         for (int oIdx = 1; oIdx <= hOrd.cantidadRegistros; oIdx++)
         {
             OrdenServicio ord;
-            if (leerRegistroPorID(RUTA_ORDENES, oIdx, ord) && !ord.getEliminado() &&
+            if (GestorArchivos::leerPorID(RUTA_ORDENES, oIdx, ord) && !ord.getEliminado() &&
                 std::strcmp(ord.getEstado(), "CERRADA") == 0)
             {
                 int limite = ord.getTotalLineas();
@@ -234,7 +235,7 @@ void reporteFacturacionMecanicos()
     std::cout << "\n=== REPORTE 3: FACTURACION POR MECANICO ===\n";
 
     ArchivoHeader hMec, hOrd;
-    if (!leerHeader(RUTA_MECANICOS, hMec) || !leerHeader(RUTA_ORDENES, hOrd))
+    if (!GestorArchivos::leerHeader(RUTA_MECANICOS, hMec) || !GestorArchivos::leerHeader(RUTA_ORDENES, hOrd))
     {
         std::cout << "[ERROR]: No se pudieron leer los archivos necesarios.\n";
         return;
@@ -247,7 +248,7 @@ void reporteFacturacionMecanicos()
     for (int mIdx = 1; mIdx <= hMec.cantidadRegistros; mIdx++)
     {
         Mecanico mec;
-        if (!leerRegistroPorID(RUTA_MECANICOS, mIdx, mec))
+        if (!GestorArchivos::leerPorID(RUTA_MECANICOS, mIdx, mec))
             continue;
         totalMecs++;
 
@@ -258,7 +259,7 @@ void reporteFacturacionMecanicos()
         for (int oIdx = 1; oIdx <= hOrd.cantidadRegistros; oIdx++)
         {
             OrdenServicio ord;
-            if (leerRegistroPorID(RUTA_ORDENES, oIdx, ord) && !ord.getEliminado() &&
+            if (GestorArchivos::leerPorID(RUTA_ORDENES, oIdx, ord) && !ord.getEliminado() &&
                 ord.getIdMecanico() == mec.getID() && std::strcmp(ord.getEstado(), "CERRADA") == 0)
             {
                 ordenesCerradas++;

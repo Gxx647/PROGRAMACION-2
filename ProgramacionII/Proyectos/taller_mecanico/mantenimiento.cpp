@@ -1,5 +1,6 @@
 #include "mantenimiento.h"
-#include "persistencia.h"
+#include "persistencia/persistencia.h"
+#include "persistencia/GestorArchivo.hpp"
 #include "logica.h"
 #include <iostream>
 #include <fstream>
@@ -82,7 +83,7 @@ void verificarIntegridad()
     int activosRealesVeh = 0;
     bool estructuraVehOk = false;
 
-    if (!leerHeader(RUTA_VEHICULOS, hVeh))
+    if (!GestorArchivos::leerHeader(RUTA_VEHICULOS, hVeh))
     {
         std::cout << "ROTO: No se pudo leer el header de " << RUTA_VEHICULOS << "\n";
         problemas++;
@@ -93,7 +94,7 @@ void verificarIntegridad()
         for (int i = 1; i <= realesVeh; i++)
         {
             Vehiculo v;
-            if (leerRegistroPorID(RUTA_VEHICULOS, i, v))
+            if (GestorArchivos::leerPorID(RUTA_VEHICULOS, i, v))
             {
                 vehiculosVerificados++;
                 if (!v.getEliminado())
@@ -119,7 +120,7 @@ void verificarIntegridad()
     int activosRealesMec = 0;
     bool estructuraMecOk = false;
 
-    if (!leerHeader(RUTA_MECANICOS, hMec))
+    if (!GestorArchivos::leerHeader(RUTA_MECANICOS, hMec))
     {
         std::cout << "ROTO: No se pudo leer el header de " << RUTA_MECANICOS << "\n";
         problemas++;
@@ -130,7 +131,7 @@ void verificarIntegridad()
         for (int i = 1; i <= realesMec; i++)
         {
             Mecanico m;
-            if (leerRegistroPorID(RUTA_MECANICOS, i, m))
+            if (GestorArchivos::leerPorID(RUTA_MECANICOS, i, m))
             {
                 mecanicosVerificados++;
                 if (!m.getEliminado())
@@ -156,7 +157,7 @@ void verificarIntegridad()
     int activosRealesRep = 0;
     bool estructuraRepOk = false;
 
-    if (!leerHeader(RUTA_REPUESTOS, hRep))
+    if (!GestorArchivos::leerHeader(RUTA_REPUESTOS, hRep))
     {
         std::cout << "ROTO: No se pudo leer el header de " << RUTA_REPUESTOS << "\n";
         problemas++;
@@ -167,7 +168,7 @@ void verificarIntegridad()
         for (int i = 1; i <= realesRep; i++)
         {
             Repuesto r;
-            if (leerRegistroPorID(RUTA_REPUESTOS, i, r))
+            if (GestorArchivos::leerPorID(RUTA_REPUESTOS, i, r))
             {
                 repuestosVerificados++;
                 if (!r.getEliminado())
@@ -199,7 +200,7 @@ void verificarIntegridad()
     int activosRealesOrd = 0;
     bool estructuraOrdOk = false;
 
-    if (!leerHeader(RUTA_ORDENES, hOrd))
+    if (!GestorArchivos::leerHeader(RUTA_ORDENES, hOrd))
     {
         std::cout << "ROTO: No se pudo leer el header de " << RUTA_ORDENES << "\n";
         problemas++;
@@ -210,7 +211,7 @@ void verificarIntegridad()
         for (int i = 1; i <= realesOrd; i++)
         {
             OrdenServicio o;
-            if (leerRegistroPorID(RUTA_ORDENES, i, o))
+            if (GestorArchivos::leerPorID(RUTA_ORDENES, i, o))
             {
                 ordenesVerificadas++;
                 if (!o.getEliminado())
@@ -219,7 +220,7 @@ void verificarIntegridad()
                 bool esAbierta = (std::strcmp(o.getEstado(), "ABIERTA") == 0);
 
                 Vehiculo v;
-                bool existeV = (o.getIdVehiculo() > 0 && leerRegistroPorID(RUTA_VEHICULOS, o.getIdVehiculo(), v));
+                bool existeV = (o.getIdVehiculo() > 0 && GestorArchivos::leerPorID(RUTA_VEHICULOS, o.getIdVehiculo(), v));
                 if (!existeV)
                 {
                     std::cout << "ROTO: Orden #" << o.getID() << " apunta al vehiculo ID "
@@ -234,7 +235,7 @@ void verificarIntegridad()
                 }
 
                 Mecanico m;
-                bool existeM = (o.getIdMecanico() > 0 && leerRegistroPorID(RUTA_MECANICOS, o.getIdMecanico(), m));
+                bool existeM = (o.getIdMecanico() > 0 && GestorArchivos::leerPorID(RUTA_MECANICOS, o.getIdMecanico(), m));
                 if (!existeM)
                 {
                     std::cout << "ROTO: Orden #" << o.getID() << " apunta al mecanico ID "
@@ -257,7 +258,7 @@ void verificarIntegridad()
                     {
                         Repuesto r;
                         int idRep = o.getLinea(j).idRepuesto;
-                        if (idRep <= 0 || !leerRegistroPorID(RUTA_REPUESTOS, idRep, r))
+                        if (idRep <= 0 || !GestorArchivos::leerPorID(RUTA_REPUESTOS, idRep, r))
                         {
                             std::cout << "ROTO: Orden #" << o.getID() << " linea " << (j + 1)
                                       << " apunta al repuesto ID " << idRep

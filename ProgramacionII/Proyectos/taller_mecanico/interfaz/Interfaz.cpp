@@ -1,58 +1,15 @@
-#include "presentacion.h"
-#include "logica.h"
-#include "persistencia.h"
+#include "interfaz.hpp"
+#include "../persistencia/persistencia.h"
+#include "../persistencia/GestorArchivo.hpp"
+#include "../logica.h"
+#include "../mantenimiento.h"
+#include "../reportes.h"
 #include <iostream>
 #include <cstring>
-#include <cctype>
 
 using namespace std;
 
-namespace {
-    
-    bool confirmarDatos() {
-        char resp[20];
-        while (true) {
-            cout << "\nLos datos estan correctos? (1 = Si, continuar | 2 = No, escribirlos de nuevo): ";
-            cin.getline(resp, 20);
-            if (cin.eof()) return false;
-            if (cin.fail()) {
-                cin.clear();
-                cin.ignore(10000, '\n');
-                continue;
-            }
-            for (int i = 0; resp[i] != '\0'; i++) {
-                resp[i] = static_cast<char>(tolower(static_cast<unsigned char>(resp[i])));
-            }
-            if (strcmp(resp, "1") == 0 || strcmp(resp, "s") == 0 || strcmp(resp, "si") == 0) return true;
-            if (strcmp(resp, "2") == 0 || strcmp(resp, "n") == 0 || strcmp(resp, "no") == 0) return false;
-            cout << "[ERROR]: Responda 1 (Si) o 2 (No).\n";
-        }
-    }
-
-    int contarOrdenesAbiertasMecanico(int idMecanico, bool& okArchivo) {
-        okArchivo = true;
-        if (idMecanico <= 0) return 0;
-
-        ArchivoHeader hOrd;
-        if (!leerHeader(RUTA_ORDENES, hOrd)) {
-            okArchivo = false;
-            return 0;
-        }
-
-        int abiertas = 0;
-        for (int i = 1; i <= hOrd.cantidadRegistros; i++) {
-            OrdenServicio o;
-            if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.getEliminado()) {
-                if (o.getIdMecanico() == idMecanico && strcmp(o.getEstado(), "ABIERTA") == 0) {
-                    abiertas++;
-                }
-            }
-        }
-        return abiertas;
-    }
-}
-
-void mostrarVehiculo(const Vehiculo &v) {
+void Interfaz::mostrarVehiculo(const Vehiculo &v) {
     cout << "ID: " << v.getID()
          << " | Placa: " << v.getPlaca()
          << " | " << v.getMarca() << " " << v.getModelo()
@@ -61,7 +18,7 @@ void mostrarVehiculo(const Vehiculo &v) {
          << " | Propietario: " << v.getNombrePropietario() << "\n";
 }
 
-void mostrarMecanico(const Mecanico &m) {
+void Interfaz::mostrarMecanico(const Mecanico &m) {
     bool okOrd = true;
     int abiertas = contarOrdenesAbiertasMecanico(m.getID(), okOrd);
 
@@ -79,7 +36,7 @@ void mostrarMecanico(const Mecanico &m) {
     cout << "\n";
 }
 
-void mostrarRepuesto(const Repuesto &r) {
+void Interfaz::mostrarRepuesto(const Repuesto &r) {
     cout << "ID: " << r.getID()
          << " | Cod: " << r.getCodigo()
          << " | " << r.getCodigo()
@@ -92,11 +49,11 @@ void mostrarRepuesto(const Repuesto &r) {
     cout << "\n";
 }
 
-void mostrarOrden(const OrdenServicio &o) {
+void Interfaz::mostrarOrden(const OrdenServicio &o) {
     Vehiculo v;
     Mecanico m;
-    bool okV = leerRegistroPorID(RUTA_VEHICULOS, o.getIdVehiculo(), v);
-    bool okM = leerRegistroPorID(RUTA_MECANICOS, o.getIdMecanico(), m);
+    bool okV = GestorArchivos::leerPorID(RUTA_VEHICULOS, o.getIdVehiculo(), v);
+    bool okM = GestorArchivos::leerPorID(RUTA_MECANICOS, o.getIdMecanico(), m);
 
     double total = o.getManoObra() + o.calcularTotalRepuestos();
 
@@ -109,7 +66,7 @@ void mostrarOrden(const OrdenServicio &o) {
          << " | Total: $" << total << "\n";
 }
 
-void menuRegistrarVehiculo() {
+void Interfaz::menuRegistrarVehiculo() {
     char placa[10], marca[50], modelo[50];
     char nombreProp[100], cedulaProp[20], telefonoProp[20];
     int anio = 0, km = 0;
@@ -153,14 +110,14 @@ void menuRegistrarVehiculo() {
     }
 }
 
-void menuMostrarVehiculos() {
+void Interfaz::menuMostrarVehiculos() {
     cout << "\n--- LISTA DE VEHICULOS ACTIVOS ---\n";
     int totalActivos = cantidadVehiculosActivosLogica();
     if (totalActivos >= 0) {
         cout << "Total de vehiculos activos: " << totalActivos << " (leido del header de " << RUTA_VEHICULOS << ")\n";
     }
     ArchivoHeader h;
-    if (!leerHeader(RUTA_VEHICULOS, h)) {
+    if (!GestorArchivos::leerHeader(RUTA_VEHICULOS, h)) {
         cout << "[ERROR]: No se pudo leer " << RUTA_VEHICULOS << ".\n";
         return;
     }
@@ -168,7 +125,7 @@ void menuMostrarVehiculos() {
     int mostrados = 0;
     for (int i = 1; i <= h.cantidadRegistros; i++) {
         Vehiculo v;
-        if (leerRegistroPorID(RUTA_VEHICULOS, i, v) && !v.getEliminado()) {
+        if (GestorArchivos::leerPorID(RUTA_VEHICULOS, i, v) && !v.getEliminado()) {
             mostrarVehiculo(v);
             mostrados++;
         }
@@ -178,7 +135,7 @@ void menuMostrarVehiculos() {
     }
 }
 
-void menuActualizarVehiculo() {
+void Interfaz::menuActualizarVehiculo() {
     int id = 0, anio = 0;
     char marca[50], modelo[50], nombreProp[100], cedulaProp[20], telefonoProp[20];
     bool confirmado = false;
@@ -230,7 +187,7 @@ void menuActualizarVehiculo() {
     }
 }
 
-void menuEliminarVehiculo() {
+void Interfaz::menuEliminarVehiculo() {
     int id;
     cout << "\n--- ELIMINAR VEHICULO (BORRADO LOGICO) ---\n";
     menuMostrarVehiculos();
@@ -251,7 +208,7 @@ void menuEliminarVehiculo() {
     }
 }
 
-void menuRegistrarMecanico() {
+void Interfaz::menuRegistrarMecanico() {
     char nombre[100], cedula[20], especialidad[20], fechaIngreso[11];
     bool confirmado = false;
 
@@ -286,23 +243,23 @@ void menuRegistrarMecanico() {
     }
 }
 
-void menuMostrarMecanicos() {
+void Interfaz::menuMostrarMecanicos() {
     cout << "\n--- LISTA DE MECANICOS (activos y dados de baja) ---\n";
     ArchivoHeader h;
-    if (!leerHeader(RUTA_MECANICOS, h)) {
+    if (!GestorArchivos::leerHeader(RUTA_MECANICOS, h)) {
         cout << "[ERROR]: No se pudo leer " << RUTA_MECANICOS << ".\n";
         return;
     }
 
     for (int i = 1; i <= h.cantidadRegistros; i++) {
         Mecanico m;
-        if (leerRegistroPorID(RUTA_MECANICOS, i, m)) {
+        if (GestorArchivos::leerPorID(RUTA_MECANICOS, i, m)) {
             mostrarMecanico(m);
         }
     }
 }
 
-void menuDarDeBajaMecanico() {
+void Interfaz::menuDarDeBajaMecanico() {
     int id;
     cout << "\n--- DAR DE BAJA MECANICO ---\n";
     menuMostrarMecanicos();
@@ -323,7 +280,7 @@ void menuDarDeBajaMecanico() {
     }
 }
 
-void menuRegistrarRepuesto() {
+void Interfaz::menuRegistrarRepuesto() {
     char codigo[20], nombre[100], marca[50];
     float precio = 0;
     int stock = 0, stockMinimo = 0;
@@ -366,14 +323,14 @@ void menuRegistrarRepuesto() {
     }
 }
 
-void menuMostrarRepuestos() {
+void Interfaz::menuMostrarRepuestos() {
     cout << "\n--- INVENTARIO DE REPUESTOS ACTIVOS ---\n";
     int totalRepActivos = cantidadRepuestosActivosLogica();
     if (totalRepActivos >= 0) {
         cout << "Total de repuestos activos: " << totalRepActivos << " (leido del header de " << RUTA_REPUESTOS << ")\n";
     }
     ArchivoHeader h;
-    if (!leerHeader(RUTA_REPUESTOS, h)) {
+    if (!GestorArchivos::leerHeader(RUTA_REPUESTOS, h)) {
         cout << "[ERROR]: No se pudo leer " << RUTA_REPUESTOS << ".\n";
         return;
     }
@@ -381,7 +338,7 @@ void menuMostrarRepuestos() {
     int mostrados = 0;
     for (int i = 1; i <= h.cantidadRegistros; i++) {
         Repuesto r;
-        if (leerRegistroPorID(RUTA_REPUESTOS, i, r) && !r.getEliminado()) {
+        if (GestorArchivos::leerPorID(RUTA_REPUESTOS, i, r) && !r.getEliminado()) {
             mostrarRepuesto(r);
             mostrados++;
         }
@@ -391,7 +348,7 @@ void menuMostrarRepuestos() {
     }
 }
 
-void menuEntradaMercancia() {
+void Interfaz::menuEntradaMercancia() {
     int idRep, cantidad;
     cout << "\n--- ENTRADA DE MERCANCIA ---\n";
     menuMostrarRepuestos();
@@ -414,7 +371,7 @@ void menuEntradaMercancia() {
     }
 }
 
-void menuCambiarPrecioRepuesto() {
+void Interfaz::menuCambiarPrecioRepuesto() {
     int idRep;
     float nuevoPrecio;
     cout << "\n--- CAMBIAR PRECIO DE REPUESTO ---\n";
@@ -438,7 +395,7 @@ void menuCambiarPrecioRepuesto() {
     }
 }
 
-void menuEliminarRepuesto() {
+void Interfaz::menuEliminarRepuesto() {
     int idRep;
     cout << "\n--- ELIMINAR REPUESTO (BORRADO LOGICO) ---\n";
     menuMostrarRepuestos();
@@ -459,7 +416,7 @@ void menuEliminarRepuesto() {
     }
 }
 
-void menuCrearOrden() {
+void Interfaz::menuCrearOrden() {
     char fecha[11], falla[200];
     int km = 0, idVehiculo = 0, idMecanico = 0;
     bool confirmado = false;
@@ -517,7 +474,7 @@ void menuCrearOrden() {
     }
 }
 
-void menuAgregarRepuesto() {
+void Interfaz::menuAgregarRepuesto() {
     int idOrden, idRepuesto, cantidad;
 
     cout << "\n--- AGREGAR REPUESTO A ORDEN ---\n";
@@ -554,7 +511,7 @@ void menuAgregarRepuesto() {
     }
 }
 
-void menuQuitarRepuesto() {
+void Interfaz::menuQuitarRepuesto() {
     int idOrden, idRep;
     cout << "\n--- QUITAR REPUESTO DE ORDEN ---\n";
     menuMostrarOrdenes();
@@ -582,7 +539,7 @@ void menuQuitarRepuesto() {
     }
 }
 
-void menuCerrarOrden() {
+void Interfaz::menuCerrarOrden() {
     int idOrden;
     float manoObra;
 
@@ -601,8 +558,8 @@ void menuCerrarOrden() {
     if (res == 1) {
         Vehiculo vehFactura;
         Mecanico mecFactura;
-        bool okVeh = leerRegistroPorID(RUTA_VEHICULOS, ordenEn.getIdVehiculo(), vehFactura);
-        bool okMec = leerRegistroPorID(RUTA_MECANICOS, ordenEn.getIdMecanico(), mecFactura);
+        bool okVeh = GestorArchivos::leerPorID(RUTA_VEHICULOS, ordenEn.getIdVehiculo(), vehFactura);
+        bool okMec = GestorArchivos::leerPorID(RUTA_MECANICOS, ordenEn.getIdMecanico(), mecFactura);
 
         cout << "\n=========== FACTURA ===========\n";
         cout << "Orden #"       << ordenEn.getID() << "\n";
@@ -631,7 +588,7 @@ void menuCerrarOrden() {
     }
 }
 
-void menuAnularOrden() {
+void Interfaz::menuAnularOrden() {
     int idOrden;
     cout << "\n--- ANULAR ORDEN DE SERVICIO ---\n";
     menuMostrarOrdenes();
@@ -651,10 +608,10 @@ void menuAnularOrden() {
     }
 }
 
-void menuMostrarOrdenes() {
+void Interfaz::menuMostrarOrdenes() {
     cout << "\n--- LISTA DE ORDENES DE SERVICIO ---\n";
     ArchivoHeader h;
-    if (!leerHeader(RUTA_ORDENES, h)) {
+    if (!GestorArchivos::leerHeader(RUTA_ORDENES, h)) {
         cout << "[ERROR]: No se pudo leer " << RUTA_ORDENES << ".\n";
         return;
     }
@@ -662,7 +619,7 @@ void menuMostrarOrdenes() {
     int mostradas = 0;
     for (int i = 1; i <= h.cantidadRegistros; i++) {
         OrdenServicio o;
-        if (leerRegistroPorID(RUTA_ORDENES, i, o) && !o.getEliminado()) {
+        if (GestorArchivos::leerPorID(RUTA_ORDENES, i, o) && !o.getEliminado()) {
             mostrarOrden(o);
             mostradas++;
         }
@@ -672,7 +629,7 @@ void menuMostrarOrdenes() {
     }
 }
 
-void mostrarDetalleOrden(const OrdenServicio &o) {
+void Interfaz::mostrarDetalleOrden(const OrdenServicio &o) {
     cout << "  Falla: " << o.getDescripcionFalla() << " | Km ingreso: " << o.getKilometrajeIngreso() << "\n";
     if (strcmp(o.getEstado(), "CERRADA") == 0) {
         cout << "  Fecha de cierre: " << o.getFechaCierre() << "\n";
@@ -692,7 +649,7 @@ void mostrarDetalleOrden(const OrdenServicio &o) {
     cout << "  Mano de obra: $" << o.getManoObra() << "\n";
 }
 
-void menuBuscarVehiculoPorID() {
+void Interfaz::menuBuscarVehiculoPorID() {
     int id;
     cout << "\n--- BUSCAR VEHICULO POR ID ---\n";
     cout << "ID del vehiculo: ";
@@ -718,7 +675,7 @@ void menuBuscarVehiculoPorID() {
     }
 }
 
-void menuBuscarVehiculoPorPlaca() {
+void Interfaz::menuBuscarVehiculoPorPlaca() {
     char placa[10];
     cout << "\n--- BUSCAR VEHICULO POR PLACA ---\n";
     cout << "Placa exacta: ";
@@ -735,7 +692,7 @@ void menuBuscarVehiculoPorPlaca() {
     }
 }
 
-void menuBuscarVehiculosPorPropietario() {
+void Interfaz::menuBuscarVehiculosPorPropietario() {
     char texto[100];
     cout << "\n--- BUSCAR VEHICULOS POR PROPIETARIO ---\n";
     cout << "Nombre (o parte del nombre): ";
@@ -763,7 +720,7 @@ void menuBuscarVehiculosPorPropietario() {
     }
 }
 
-void menuBuscarMecanicoPorID() {
+void Interfaz::menuBuscarMecanicoPorID() {
     int id;
     cout << "\n--- BUSCAR MECANICO POR ID ---\n";
     cout << "ID del mecanico: ";
@@ -778,7 +735,7 @@ void menuBuscarMecanicoPorID() {
     }
 }
 
-void menuBuscarRepuestoPorID() {
+void Interfaz::menuBuscarRepuestoPorID() {
     int id;
     cout << "\n--- BUSCAR REPUESTO POR ID ---\n";
     cout << "ID del repuesto: ";
@@ -793,7 +750,7 @@ void menuBuscarRepuestoPorID() {
     }
 }
 
-void menuBuscarRepuestos() {
+void Interfaz::menuBuscarRepuestos() {
     char texto[100];
     cout << "\n--- BUSCAR REPUESTOS POR CODIGO O NOMBRE ---\n";
     cout << "Texto a buscar: ";
@@ -821,7 +778,7 @@ void menuBuscarRepuestos() {
     }
 }
 
-void menuBuscarOrdenPorID() {
+void Interfaz::menuBuscarOrdenPorID() {
     int id;
     cout << "\n--- BUSCAR ORDEN POR ID ---\n";
     cout << "ID de la orden: ";
@@ -837,7 +794,7 @@ void menuBuscarOrdenPorID() {
     }
 }
 
-void menuListarOrdenesPorEstado() {
+void Interfaz::menuListarOrdenesPorEstado() {
     int op;
     cout << "\n--- LISTAR ORDENES POR ESTADO ---\n";
     cout << "1. ABIERTA\n2. CERRADA\n3. ANULADA\nEstado: ";
@@ -867,7 +824,7 @@ void menuListarOrdenesPorEstado() {
     }
 }
 
-void submenuVehiculos() {
+void Interfaz::submenuVehiculos() {
     int op = 0;
     do {
         cout << "\n--- GESTION DE VEHICULOS ---\n";
@@ -893,7 +850,7 @@ void submenuVehiculos() {
     } while (op != 0);
 }
 
-void submenuMecanicos() {
+void Interfaz::submenuMecanicos() {
     int op = 0;
     do {
         cout << "\n--- GESTION DE MECANICOS ---\n";
@@ -913,7 +870,7 @@ void submenuMecanicos() {
     } while (op != 0);
 }
 
-void submenuRepuestos() {
+void Interfaz::submenuRepuestos() {
     int op = 0;
     do {
         cout << "\n--- GESTION DE REPUESTOS ---\n";
@@ -939,7 +896,7 @@ void submenuRepuestos() {
     } while (op != 0);
 }
 
-void submenuOrdenes() {
+void Interfaz::submenuOrdenes() {
     int op = 0;
     do {
         cout << "\n--- GESTION DE ORDENES ---\n";
@@ -965,4 +922,155 @@ void submenuOrdenes() {
             case 8: menuListarOrdenesPorEstado(); break;
         }
     } while (op != 0);
+}
+void Interfaz::menuReportes() {
+    int opRep = 0;
+    cout << "\n--- MENU DE REPORTES ---\n";
+    cout << "1. Historial de vehiculo (por placa)\n";
+    cout << "2. Repuestos mas utilizados (Top 10)\n";
+    cout << "3. Facturacion por mecanico\n";
+    cout << "Seleccione: ";
+    cin >> opRep;
+    cin.clear(); cin.ignore(10000, '\n');
+    
+    if (opRep == 1) {
+        char placaBuscada[10];
+        cout << "Ingrese la placa del vehiculo: ";
+        cin.getline(placaBuscada, 10);
+        reporteHistorialVehiculo(placaBuscada);
+    } else if (opRep == 2) {
+        reporteRepuestosMasUtilizados();
+    } else if (opRep == 3) {
+        reporteFacturacionMecanicos();
+    }
+}
+
+void Interfaz::menuMantenimiento() {
+    int opMant = 0;
+    cout << "\n--- MENU DE MANTENIMIENTO ---\n";
+    cout << "1. Verificar Integridad\n";
+    cout << "2. Crear Backup\n";
+    cout << "Seleccione: ";
+    cin >> opMant;
+    cin.clear(); cin.ignore(10000, '\n');
+    
+    if (opMant == 1) {
+        verificarIntegridad();
+    } else if (opMant == 2) {
+        string rutaBkp = crearBackup();
+        cout << "Respaldo creado con exito en: " << rutaBkp << "\n";
+    }
+}
+
+bool Interfaz::confirmarDatos() {
+    char resp[20];
+    while (true) {
+        cout << "\nLos datos estan correctos? (1 = Si, continuar | 2 = No, escribirlos de nuevo): ";
+        cin.getline(resp, 20);
+        if (cin.eof()) return false;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            continue;
+        }
+        for (int i = 0; resp[i] != '\0'; i++) {
+            resp[i] = static_cast<char>(tolower(static_cast<unsigned char>(resp[i])));
+        }
+        if (strcmp(resp, "1") == 0 || strcmp(resp, "s") == 0 || strcmp(resp, "si") == 0) return true;
+        if (strcmp(resp, "2") == 0 || strcmp(resp, "n") == 0 || strcmp(resp, "no") == 0) return false;
+        cout << "[ERROR]: Responda 1 (Si) o 2 (No).\n";
+    }
+}
+
+int Interfaz::contarOrdenesAbiertasMecanico(int idMecanico, bool& okArchivo) {
+    okArchivo = true;
+    if (idMecanico <= 0) return 0;
+
+    ArchivoHeader hOrd;
+    if (!GestorArchivos::leerHeader(RUTA_ORDENES, hOrd)) {
+        okArchivo = false;
+        return 0;
+    }
+
+    int abiertas = 0;
+    for (int i = 1; i <= hOrd.cantidadRegistros; i++) {
+        OrdenServicio o;
+        if (GestorArchivos::leerPorID(RUTA_ORDENES, i, o) && !o.getEliminado()) {
+            if (o.getIdMecanico() == idMecanico && strcmp(o.getEstado(), "ABIERTA") == 0) {
+                abiertas++;
+            }
+        }
+    }
+    return abiertas;
+}
+
+bool Interfaz::inicializar() {
+    system("chcp 65001 > nul"); // Para los acentos en Windows
+    
+    if (!inicializarSistemaArchivos()) {
+        cout << "[ERROR FATAL]: No se pudo inicializar el sistema de archivos.\n";
+        return false;
+    }
+
+    Taller datosTaller;
+    memset(&datosTaller, 0, sizeof(Taller));
+
+    if (!existeTaller()) {
+        cout << "=== CONFIGURACION INICIAL DEL TALLER ===\n";
+        cout << "Ingrese nombre del taller: ";
+        cin.getline(datosTaller.nombre, 100);
+        cout << "Ingrese RIF: ";
+        cin.getline(datosTaller.rif, 20);
+        cout << "Ingrese direccion: ";
+        cin.getline(datosTaller.direccion, 200);
+        cout << "Ingrese telefono: ";
+        cin.getline(datosTaller.telefono, 20);
+        
+        time_t ahora = time(nullptr);
+        datosTaller.fechaCreacion = ahora;
+        datosTaller.fechaUltimaModificacion = ahora;
+
+        if (!guardarTaller(datosTaller)) return false;
+        cout << "¡Datos del taller guardados!\n";
+    } else {
+        if (!leerTaller(datosTaller)) return false;
+    }
+    return true;
+}
+
+void Interfaz::ejecutar() {
+    int opcion = 0;
+    do {
+        cout << "\n========================================\n";
+        cout << "      SISTEMA DE GESTION DE TALLER      \n";
+        cout << "========================================\n";
+        cout << "1. Gestion de Vehiculos\n";
+        cout << "2. Gestion de Mecanicos (Incluye baja)\n";
+        cout << "3. Inventario de Repuestos\n";
+        cout << "4. Ordenes de Servicio\n";
+        cout << "5. Reportes\n";
+        cout << "6. Mantenimiento\n";
+        cout << "0. Salir\n";
+        cout << "Seleccione una opcion: ";
+
+        if (!(cin >> opcion)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "\n[ERROR]: Entrada invalida.\n";
+            continue;
+        }
+        cin.clear();
+        cin.ignore(10000, '\n');
+
+        switch (opcion) {
+            case 1: submenuVehiculos(); break;
+            case 2: submenuMecanicos(); break;
+            case 3: submenuRepuestos(); break;
+            case 4: submenuOrdenes(); break;
+            case 5: menuReportes(); break;
+            case 6: menuMantenimiento(); break;
+            case 0: cout << "\n¡Saliendo...!\n"; break;
+            default: cout << "\nOpcion invalida.\n";
+        }
+    } while (opcion != 0);
 }

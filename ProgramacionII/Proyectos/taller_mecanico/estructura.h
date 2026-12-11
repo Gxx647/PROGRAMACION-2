@@ -2,10 +2,10 @@
 #define ESTRUCTURA_H
 
 #include <ctime>
-#include "Vehiculos/Vehiculos.hpp"
+#include "vehiculos/Vehiculos.hpp" 
 #include "mecanicos/Mecanico.hpp"
-#include "Repuestos/Repuesto.hpp"
-#include "Ordenes/OrdenServicio.hpp"
+#include "repuestos/Repuesto.hpp"
+#include "ordenes/OrdenServicio.hpp"
 
 struct ArchivoHeader
 {
